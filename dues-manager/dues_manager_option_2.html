@@ -1,0 +1,4464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Dues Manager – HAR.com</title>
+  <link rel="preconnect" href="https://content.harstatic.com" crossorigin />
+  <link rel="stylesheet" href="resources/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="har-base.css" />
+  <link rel="stylesheet" href="resources/css/layout.css" />
+  <style>
+    /* ══════════════════════════════════════
+       DESIGN TOKENS
+    ══════════════════════════════════════ */
+    :root {
+      --white: #ffffff;
+      --dark-har-blue: #042280;
+      --har-blue: #0738cd;
+      --extra-light-blue: #dae1f8;
+      --cloud-sky-light: #edf0fa;
+      --cloud-sky: #dfe3f0;
+      --carbon: #212529;
+      --cement-dark: #5d5e5e;
+      --cement-light: #f3f4f7;
+      --dark-slate: #3b5363;
+      --har-pink: #ff0065;
+      --dark-har-pink: #b03453;
+      --green-dark: #018361;
+      --green-light: #e5fff9;
+      --red-dark: #cc0000;
+      --red-light: #ffd8d8;
+      --yellow-dark: #fba000;
+      --yellow-light: #fdf7cf;
+    }
+
+    /* ══════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    .page-wrap *,
+    .page-wrap *::before,
+    .page-wrap *::after {
+      margin: 0;
+      padding: 0;
+    }
+
+    /* neutralise bootstrap reboot margins inside page content */
+    :where(.page-wrap) :is(p, ul, ol, dl, h5, h6, label) {
+      margin-bottom: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+
+      color: var(--carbon);
+      background: #fff;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    :where(.page-wrap) a {
+      color: var(--har-blue);
+      text-decoration: none;
+    }
+
+    :where(.page-wrap) a:hover {
+      text-decoration: underline;
+    }
+
+    :where(.page-wrap) img {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* ══════════════════════════════════════
+       PAGE WRAP
+    ══════════════════════════════════════ */
+    .page-wrap {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════
+       HERO
+    ══════════════════════════════════════ */
+    .hero {
+      position: relative;
+      background: var(--dark-har-blue);
+      min-height: 360px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-bg-circle-1 {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: rgba(148, 170, 235, 0.07);
+      right: 0;
+      top: -120px;
+      pointer-events: none;
+    }
+
+    .hero-bg-circle-2 {
+      position: absolute;
+      width: 550px;
+      height: 550px;
+      border-radius: 50%;
+      background: rgba(148, 170, 235, 0.04);
+      left: -31px;
+      top: 20px;
+      pointer-events: none;
+
+    }
+
+    /* Three-column flex: text | card | illustration */
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 48px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 50px;
+      min-height: 360px;
+    }
+
+    /* Col 0 — left heading + subtext (takes all spare width) */
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+      order: 1;
+    }
+
+    .hero-text h1 {
+
+
+      color: #fff;
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .hero-text p {
+
+      color: rgba(255, 255, 255, .80);
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    /* Col 2 — pay card, far right */
+    .hero-pay-card {
+      order: 3;
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px 28px;
+      width: 360px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .22), 0 1px 4px rgba(4, 34, 128, .12);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 3;
+      margin-left: 0;
+    }
+
+    .pay-card-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pay-card-header h2 {
+      color: var(--carbon);
+      text-align: center !important;
+      margin-bottom: 0;
+    }
+
+    .pay-card-header p {
+      color: var(--carbon);
+      line-height: 1.5;
+    }
+
+    .btn-pink {
+      display: block;
+      width: 100%;
+      background: var(--har-pink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+
+      text-align: center;
+      text-decoration: none;
+      letter-spacing: 0.15px;
+      cursor: pointer;
+      transition: all .2s ease;
+      line-height: 1.4;
+    }
+
+    /* hover/active same as har.com .btn / .btn--prominent (har-base.css) */
+    .btn-pink:hover {
+      opacity: .8;
+      color: #fff;
+      box-shadow: none;
+      text-decoration: none;
+    }
+
+    .btn-pink:active {
+      transform: translate(0, 2px);
+    }
+
+    /* Links: "Non-MLS Users Click Here" on line 1, "FAQ | Contact Us" on line 2 */
+    .pay-card-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pay-card-links-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pay-card-links a {
+      color: var(--har-blue);
+      white-space: nowrap;
+      padding: 0 10px;
+    }
+
+    .pay-card-links a:hover {
+      text-decoration: underline;
+    }
+
+    .pay-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--cloud-sky);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Col 1 — illustration between text and card, never over the card */
+    .hero-image {
+      order: 2;
+      flex: 0 0 360px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .hero-image img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 340px;
+      object-fit: contain;
+      object-position: right center;
+      display: block;
+      margin: 0;
+    }
+
+
+    /* ══════════════════════════════════════
+       CHAIR STRIP
+    ══════════════════════════════════════ */
+    .chair-strip {
+      background: var(--cement-light);
+      border-bottom: 1px solid var(--cloud-sky);
+      display: flex;
+      justify-content: center;
+    }
+
+    .chair-inner {
+      display: flex;
+      width: 100%;
+      max-width: 1112px;
+      min-height: 224px;
+    }
+
+    .chair-profile {
+      background: #fff;
+      border-right: 1px solid var(--cloud-sky);
+      width: 350px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 20px;
+    }
+
+    .chair-profile-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .chair-avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 8px;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--cloud-sky);
+    }
+
+    .chair-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .chair-meta {
+      text-align: center;
+      color: var(--carbon);
+      width: 100%;
+    }
+
+    .chair-name {
+
+
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .chair-title {
+
+
+      line-height: 1.6;
+      color: var(--carbon);
+    }
+
+    .chair-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 30px;
+      background: var(--cement-light);
+    }
+
+    .chair-text {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .chair-text h3 {
+
+
+      color: var(--carbon);
+      line-height: 1.5;
+    }
+
+    .chair-text p {
+
+      color: var(--carbon);
+      line-height: 1.75;
+    }
+
+    .chair-text .read-more {
+
+      color: var(--har-blue);
+    }
+
+    /* Chair social links + profile link (left column) */
+    .chair-social-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--cloud-sky);
+    }
+
+    .chair-social {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chair-social a {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity .2s ease;
+    }
+
+    .chair-social a:hover {
+      opacity: .8;
+    }
+
+    .chair-social svg {
+      width: 16px;
+      height: 16px;
+      fill: #fff;
+    }
+
+    .chair-social .is-fb {
+      background: #3b5998;
+    }
+
+    .chair-social .is-x {
+      background: #000;
+    }
+
+    .chair-social .is-yt {
+      background: #e62117;
+    }
+
+    .chair-social .is-mail {
+      background: #f0b84a;
+    }
+
+    .chair-profile-link {
+      color: var(--har-blue);
+      transition: color .2s ease;
+    }
+
+    .chair-profile-link:hover {
+      color: var(--dark-har-blue);
+    }
+
+    /* Chair letter popup (native <dialog>: centered, Esc to close, focus stays inside) */
+    .page-wrap .chair-modal {
+      margin: auto;
+      padding: 0;
+      border: none;
+      border-radius: 16px;
+      width: min(880px, calc(100% - 32px));
+      max-height: calc(100vh - 48px);
+      background: #fff;
+      color: var(--carbon);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+    }
+
+    .chair-modal::backdrop {
+      background: rgba(4, 34, 128, 0.55);
+    }
+
+    .chair-modal[open] {
+      animation: chairModalIn .25s ease;
+    }
+
+    .chair-modal[open]::backdrop {
+      animation: chairBackdropIn .25s ease;
+    }
+
+    @keyframes chairModalIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes chairBackdropIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .chair-modal-scroll {
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding: 40px;
+    }
+
+    .chair-modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 2;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cement-light);
+      color: var(--carbon);
+      transition: background .2s ease;
+    }
+
+    .chair-modal-close:hover {
+      background: var(--cloud-sky);
+    }
+
+    .chair-modal-close svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .chair-modal-header {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding-bottom: 28px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--cloud-sky);
+    }
+
+    .chair-modal-photo {
+      width: 220px;
+      height: 220px;
+      border-radius: 12px;
+      object-fit: cover;
+      object-position: center top;
+      flex-shrink: 0;
+    }
+
+    .chair-modal-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .chair-modal-eyebrow {
+      color: var(--har-blue);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .chair-modal-name {
+      color: #000;
+      line-height: 1.2;
+    }
+
+    .chair-modal-title {
+      color: var(--carbon);
+      line-height: 1.6;
+    }
+
+    .chair-modal-meta .chair-social {
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 1px solid var(--cloud-sky);
+    }
+
+    .chair-modal-meta .chair-social .is-x {
+      box-shadow: none;
+    }
+
+    .page-wrap .chair-modal-link {
+      color: var(--har-blue);
+      align-self: flex-start;
+    }
+
+    .page-wrap .chair-modal-link:hover {
+      color: var(--dark-har-blue);
+    }
+
+    .chair-modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chair-modal-body p {
+      color: var(--carbon);
+      line-height: 1.75;
+    }
+
+    .chair-modal-body .chair-signature {
+      padding-top: 12px;
+    }
+
+    body.chair-modal-open {
+      overflow: hidden;
+    }
+
+    @media (max-width: 600px) {
+      .chair-modal-scroll {
+        padding: 28px 20px;
+      }
+
+      .chair-modal-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .chair-modal-photo {
+        width: 160px;
+        height: 160px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .chair-modal[open],
+      .chair-modal[open]::backdrop {
+        animation: none;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       PAGE SECTIONS CONTAINER
+    ══════════════════════════════════════ */
+    .page-sections {
+      padding: 0 162px;
+      max-width: 1436px;
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 48px 0;
+      max-width: 1112px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      color: var(--carbon);
+      margin-bottom: 16px;
+      line-height: 32px;
+      letter-spacing: -0.4px;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-row .section-title {
+      margin-bottom: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 5.5px 14.5px;
+      border-radius: 999px;
+      letter-spacing: 0.345px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-pink {
+      background: #ffe4eb;
+      border: 1.5px solid rgba(255, 0, 101, 0.2);
+      color: var(--dark-har-pink);
+    }
+
+    .badge-yellow {
+      background: var(--yellow-light);
+      border: 1.5px solid rgba(251, 160, 0, 0.3);
+      color: #7a5200;
+    }
+
+    .mb-16 {
+      margin-bottom: 16px;
+    }
+
+    /* ══════════════════════════════════════
+       TREPAC
+    ══════════════════════════════════════ */
+    .trepac-grid {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .trepac-sidebar {
+      background: var(--cloud-sky-light);
+      border: 1px solid var(--cloud-sky);
+      border-radius: 12px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+      width: 241px;
+      flex-shrink: 0;
+      padding: 24px 21px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .trepac-logo-wrap {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trepac-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .trepac-sidebar-text {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trepac-sidebar-text h4 {
+      color: var(--carbon);
+    }
+
+    .trepac-sidebar-text p {
+      color: var(--carbon);
+      line-height: 1.5;
+    }
+
+    .trepac-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .trepac-heading {
+      color: var(--carbon);
+      line-height: 1.5;
+    }
+
+    .trepac-desc {
+      color: var(--carbon);
+      line-height: 1.75;
+    }
+
+    .trepac-stats-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .trepac-stat-card {
+      background: var(--green-light);
+      border: 1px solid rgba(1, 131, 97, 0.2);
+      border-radius: 8px;
+      padding: 12px 16px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--green-dark);
+    }
+
+    .trepac-stat-card .amount {
+      line-height: 1.3;
+    }
+
+    .trepac-stat-card .trepac-stat-label {
+      line-height: 1.5;
+    }
+
+    .trepac-stat-text {
+      flex: 1;
+      color: var(--carbon);
+      line-height: 1.6;
+      min-width: 0;
+    }
+
+    .trepac-invest-box {
+      background: var(--cloud-sky-light);
+      border-radius: 8px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 44px;
+      flex-wrap: wrap;
+    }
+
+    .trepac-invest-text {
+      color: var(--carbon);
+      line-height: 1.6;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .trepac-invest-text a {
+      color: var(--har-blue);
+    }
+
+    .trepac-invest-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: stretch;
+      flex-shrink: 0;
+      width: 200px;
+    }
+
+    .trepac-invest-email {
+      color: var(--carbon);
+      text-align: left;
+    }
+
+    .trepac-invest-email a {
+      color: var(--har-blue);
+    }
+
+    .trepac-divider {
+      width: 1px;
+      height: 100px;
+      background: var(--cloud-sky);
+      flex-shrink: 0;
+    }
+
+    .btn-pink-outline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--har-pink);
+      border: 1.5px solid var(--har-pink);
+      border-radius: 8px;
+      color: #fff;
+      padding: 0 16px;
+      height: 40px;
+      width: 100%;
+      white-space: nowrap;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .2s ease;
+    }
+
+    .btn-pink-outline:hover {
+      opacity: .8;
+      color: #fff;
+      box-shadow: none;
+      text-decoration: none;
+    }
+
+    .btn-pink-outline:active {
+      transform: translate(0, 2px);
+    }
+
+    /* ══════════════════════════════════════
+       IMPORTANT NOTICES
+    ══════════════════════════════════════ */
+    .notices-dark-box {
+      background: var(--dark-har-blue);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .notices-top-row {
+      display: flex;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .notices-alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .alert-box {
+      border-radius: 8px;
+      border: 1px solid;
+      padding: 14px 16px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .alert-box.red {
+      background: var(--red-light);
+      border-color: rgba(204, 0, 0, 0.2);
+    }
+
+    .alert-box.blue {
+      background: var(--extra-light-blue);
+      border-color: rgba(7, 56, 205, 0.15);
+    }
+
+    .alert-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .alert-icon.red {
+      background: var(--red-dark);
+    }
+
+    .alert-icon.blue {
+      background: var(--har-blue);
+    }
+
+    .alert-text {
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .alert-text.red {
+      color: #680000;
+    }
+
+    .alert-text.blue {
+      color: var(--dark-har-blue);
+    }
+
+    .alert-text .highlight-red {
+      color: var(--red-dark);
+    }
+
+    .deadline-box {
+      width: 160px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      align-self: stretch;
+    }
+
+    .deadline-label {
+      color: var(--extra-light-blue);
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    .deadline-date-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .deadline-date {
+      color: var(--yellow-dark);
+      line-height: 1;
+    }
+
+    .deadline-year {
+      color: var(--extra-light-blue);
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .notice-cards-row {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .notice-card {
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notice-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .dot-blue {
+      background: var(--har-blue);
+    }
+
+    .dot-pink {
+      background: var(--har-pink);
+    }
+
+    .dot-yellow {
+      background: var(--yellow-dark);
+    }
+
+    .notice-card-head span {
+      color: var(--carbon);
+    }
+
+    .notice-card p {
+      color: var(--carbon);
+      line-height: 1.6;
+    }
+
+    .notice-card-full {
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notice-card-full p {
+      color: var(--carbon);
+      line-height: 1.6;
+    }
+
+    /* ══════════════════════════════════════
+       NON-DEDUCTIBLE
+    ══════════════════════════════════════ */
+    .tax-note-box {
+      background: var(--yellow-light);
+      border: 1px solid var(--yellow-dark);
+      border-left-width: 3px;
+      border-radius: 8px;
+      padding: 16px 18px;
+      color: #5a3d00;
+      line-height: 1.6;
+    }
+
+    .deduct-table-wrap {
+      border: 1px solid var(--cloud-sky);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      overflow-x: auto;
+    }
+
+    .deduct-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 400px;
+    }
+
+    .deduct-table thead tr {
+      background: var(--dark-har-blue);
+    }
+
+    .deduct-table thead th {
+      color: #fff;
+      letter-spacing: 0.8px;
+      padding: 0 18px;
+      height: 49px;
+      text-align: left;
+    }
+
+    .deduct-table thead th:last-child {
+      text-align: right;
+    }
+
+    .deduct-table tbody tr {
+      border-bottom: 1px solid var(--cloud-sky);
+    }
+
+    .deduct-table tbody tr:nth-child(even) {
+      background: var(--cement-light);
+    }
+
+    .deduct-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .deduct-table tbody td {
+      height: 49px;
+      padding: 0 18px;
+      color: var(--carbon);
+    }
+
+    .deduct-table tbody td:last-child {
+      text-align: right;
+    }
+
+    .deduct-footer {
+      /* background: var(--cement-light); border-radius: 4px;
+      padding: 16px 18px; */
+      color: var(--carbon);
+      line-height: 1.5;
+    }
+
+    /* ══════════════════════════════════════
+       FAQ
+    ══════════════════════════════════════ */
+    .faq-wrap {
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--cloud-sky);
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-question {
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      min-height: 58px;
+      cursor: pointer;
+      user-select: none;
+      gap: 12px;
+      transition: background 0.15s;
+    }
+
+    .faq-question:hover {
+      background: var(--cloud-sky-light);
+    }
+
+    .faq-question.open {
+      background: var(--cloud-sky-light);
+    }
+
+    .faq-question span {
+      color: var(--carbon);
+      line-height: 1.4;
+      padding: 14px 0;
+    }
+
+    .faq-chevron {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      transition: transform 0.25s;
+    }
+
+    .faq-chevron svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .faq-question.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* open/close animation: grid rows 0fr -> 1fr animates to the content's natural height */
+    .faq-answer {
+      display: grid;
+      grid-template-rows: 0fr;
+      background: #fff;
+      border-top: 1px solid transparent;
+      visibility: hidden;
+      transition: grid-template-rows .3s ease, border-color .3s ease, visibility 0s linear .3s;
+    }
+
+    .faq-answer.open {
+      grid-template-rows: 1fr;
+      border-top-color: var(--cloud-sky);
+      visibility: visible;
+      transition: grid-template-rows .3s ease, border-color .3s ease, visibility 0s;
+    }
+
+    .faq-answer-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .faq-answer-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 18px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity .25s ease, transform .3s ease;
+    }
+
+    .faq-answer.open .faq-answer-body {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .faq-answer,
+      .faq-answer.open,
+      .faq-answer-body,
+      .faq-chevron {
+        transition: none;
+      }
+    }
+
+    .faq-answer p {
+      color: var(--carbon);
+      line-height: 1.7;
+    }
+
+    .faq-answer p strong {
+      color: var(--carbon);
+    }
+
+    .faq-answer a {
+      color: var(--har-blue);
+    }
+
+    /* City comparison */
+    .dues-compare {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .dues-city-card {
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 8px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+      min-width: 100px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-height: 100px;
+      justify-content: space-between;
+    }
+
+    .dues-city-card.highlight {
+      background: var(--cloud-sky-light);
+      border-color: var(--har-blue);
+    }
+
+    .dues-city-card .city-name {
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+
+    .dues-city-card.highlight .city-name {
+      color: var(--dark-har-blue);
+    }
+
+    .dues-city-card:not(.highlight) .city-name {
+      color: var(--carbon);
+    }
+
+    .dues-city-card.highlight .city-amount {
+      color: var(--har-blue);
+    }
+
+    .dues-city-card:not(.highlight) .city-amount {
+      color: var(--carbon);
+    }
+
+    .dues-city-badge {
+      background: var(--har-blue);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0 10px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .dues-city-badge.hidden {
+      opacity: 0;
+    }
+
+    .dues-long-island {
+      min-width: 120px;
+    }
+
+    .dues-mls-note {
+      background: var(--green-light);
+      border: 1px solid rgba(1, 131, 97, 0.2);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .dues-mls-note .check-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--green-dark);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .dues-mls-note p {
+      color: var(--green-dark);
+      line-height: 1.5;
+    }
+
+    .inline-alert {
+      border-radius: 8px;
+      border: 1px solid;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .inline-alert.yellow {
+      background: var(--yellow-light);
+      border-color: rgba(251, 160, 0, 0.3);
+    }
+
+    .inline-alert.red {
+      background: var(--red-light);
+      border-color: rgba(204, 0, 0, 0.3);
+    }
+
+    .inline-alert .ia-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .inline-alert.yellow .ia-icon {
+      background: var(--yellow-dark);
+    }
+
+    .inline-alert.red .ia-icon {
+      background: var(--red-dark);
+    }
+
+    .inline-alert p {
+      line-height: 1.5;
+    }
+
+    .inline-alert.yellow p {
+      color: #5a3d00;
+    }
+
+    .inline-alert.red p {
+      color: var(--red-dark);
+    }
+
+    /* ══════════════════════════════════════
+       CONTACT
+    ══════════════════════════════════════ */
+    .contact-section {
+      background: var(--cloud-sky-light);
+      border-radius: 14px;
+      padding: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .contact-text {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .contact-text h3 {
+      color: var(--carbon);
+      margin-bottom: 8px;
+    }
+
+    .contact-text p {
+      color: var(--carbon);
+      line-height: 1.7;
+      max-width: 640px;
+    }
+
+    .contact-info-box {
+      background: rgba(7, 56, 205, 0.1);
+      border: 1px solid rgba(7, 56, 205, 0.18);
+      border-radius: 12px;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .contact-info-box a {
+      color: var(--har-blue);
+      line-height: 2.0;
+      white-space: nowrap;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+      transition: color 0.15s;
+    }
+
+    .contact-info-box a:hover {
+      color: var(--dark-har-blue);
+      text-decoration: underline;
+    }
+
+    /* ══════════════════════════════════════
+       PAGE CONTAINER — DESKTOP (> 1200px)
+       Same as HTML_2020 .container--v2 (header/footer): 1200px max, 15px side padding
+    ══════════════════════════════════════ */
+    @media (min-width: 1201px) {
+      .hero-inner {
+        max-width: 1200px;
+        padding-left: 15px;
+        padding-right: 15px;
+        gap: 24px;
+      }
+
+      .hero-image img {
+        height: auto;
+        width: 100%;
+        max-height: 320px;
+        margin: 0;
+      }
+
+      .chair-inner {
+        max-width: 1200px;
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+
+      .page-sections {
+        max-width: none;
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      .section {
+        max-width: 1200px;
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE — TABLET LARGE (≤ 1200px)
+    ══════════════════════════════════════ */
+    @media (max-width: 1200px) {
+
+      .hero-inner {
+        padding: 32px 40px;
+        gap: 32px;
+      }
+
+      .hero-image {
+        flex-basis: 260px;
+      }
+
+      .hero-pay-card {
+        width: 300px;
+      }
+
+      .chair-inner {
+        max-width: 100%;
+      }
+
+      .chair-profile {
+        width: 260px;
+      }
+
+      .page-sections {
+        padding: 0 40px;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE — TABLET (≤ 1024px)
+    ══════════════════════════════════════ */
+    @media (max-width: 1024px) {
+
+      /* Hero: text + image side-by-side row, card full-width below */
+      .hero-inner {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        padding: 32px 40px;
+        gap: 20px 24px;
+        min-height: auto;
+      }
+
+      .hero-text {
+        flex: 1 1 200px;
+        max-width: none;
+        order: 1;
+      }
+
+      .hero-pay-card {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        order: 3;
+      }
+
+      .hero-image {
+        flex: 0 0 auto;
+        width: 280px;
+        min-height: auto;
+        justify-content: center;
+        order: 2;
+      }
+
+      .hero-image img {
+        height: auto;
+        margin: 0;
+      }
+
+      /* Chair strip: stack */
+      .chair-inner {
+        flex-direction: column;
+      }
+
+      .chair-profile {
+        width: 100%;
+        flex-direction: row;
+        gap: 20px;
+        padding: 24px 32px;
+        justify-content: flex-start;
+        border-right: none;
+        border-bottom: 1px solid var(--cloud-sky);
+      }
+
+      .chair-avatar {
+        width: 150px;
+        height: 150px;
+        flex-shrink: 0;
+      }
+
+      .chair-avatar img {
+        width: 150px;
+        height: 150px;
+      }
+
+      .chair-meta {
+        text-align: left;
+      }
+
+      .chair-name {
+        font-size: 20px;
+        margin-bottom: 8px;
+      }
+
+      .chair-title {
+        font-size: 16px;
+      }
+
+      .chair-profile-inner {
+        flex-direction: row;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .chair-content {
+        padding: 24px 32px;
+      }
+
+      .chair-social-wrap {
+        align-items: flex-start;
+      }
+
+      /* TREPAC: hide sidebar on tablet */
+      .trepac-sidebar {
+        display: none;
+      }
+
+      .trepac-invest-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .trepac-divider {
+        display: none;
+      }
+
+      /* Notices: stack deadline below alerts */
+      .notices-top-row {
+        flex-direction: column;
+      }
+
+      .deadline-box {
+        width: 100%;
+        flex-direction: row;
+        justify-content: center;
+        gap: 24px;
+        padding: 16px 24px;
+        align-self: auto;
+      }
+
+      .deadline-label {
+        width: auto;
+      }
+
+      /* Notice cards: stack */
+      .notice-cards-row {
+        flex-direction: column;
+      }
+
+    }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE — MOBILE (≤ 768px)
+    ══════════════════════════════════════ */
+    @media (max-width: 768px) {
+
+      /* Hero */
+      .hero-inner {
+        flex-direction: column;
+        padding: 24px 20px;
+        gap: 16px;
+      }
+
+      .hero-text {
+        flex: none;
+        max-width: 100%;
+        order: 1;
+      }
+
+      .hero-text h1 {
+        font-size: 28px;
+      }
+
+      .hero-text p {
+        font-size: 16px;
+      }
+
+      .hero-pay-card {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        padding: 20px;
+        order: 2;
+        flex: none;
+      }
+
+      .hero-image {
+        display: none;
+      }
+
+      /* Chair strip */
+      .chair-profile {
+        padding: 30px;
+      }
+
+      .chair-content {
+        padding: 20px;
+      }
+
+      .chair-text h3 {
+        font-size: 16px;
+      }
+
+      /* Page sections */
+      .page-sections {
+        padding: 0 20px;
+      }
+
+      .section {
+        padding: 36px 0;
+      }
+
+      .section-title {
+        font-size: 20px;
+      }
+
+      /* TREPAC */
+      .trepac-stats-row {
+        flex-direction: column;
+      }
+
+      .trepac-stat-card {
+        width: 100%;
+      }
+
+      .trepac-invest-box {
+        padding: 16px;
+      }
+
+      .trepac-invest-right {
+        width: 100%;
+      }
+
+      .btn-pink-outline {
+        width: 100%;
+        justify-content: center;
+        height: 42px;
+      }
+
+      /* Notices */
+      .notices-dark-box {
+        padding: 20px;
+        border-radius: 10px;
+      }
+
+      .deadline-box {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      /* FAQ */
+      .faq-question span {
+        font-size: 16px;
+      }
+
+      .dues-compare {
+        gap: 8px;
+      }
+
+      .dues-city-card {
+        width: calc(33.333% - 6px);
+        min-width: 80px;
+      }
+
+      .dues-long-island {
+        width: calc(33.333% - 6px) !important;
+      }
+
+      /* Contact */
+      .contact-section {
+        flex-direction: column;
+        padding: 24px;
+        border-radius: 10px;
+      }
+
+      .contact-info-box {
+        width: 100%;
+      }
+
+      .contact-info-box a {
+        font-size: 16px;
+      }
+
+    }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE — SMALL MOBILE (≤ 480px)
+    ══════════════════════════════════════ */
+    @media (max-width: 480px) {
+
+      /* Hero */
+      .hero-inner {
+        padding: 30px 16px;
+        gap: 24px;
+      }
+
+      .hero-text h1 {
+        font-size: 26px;
+      }
+
+      .hero-pay-card {
+        padding: 16px;
+        margin-left: 0;
+      }
+
+      .hero-image {
+        display: none;
+      }
+
+      .pay-card-header h2 {
+        font-size: 16px;
+      }
+
+      .btn-pink {
+        font-size: 16px;
+      }
+
+      .hero-image {
+        min-height: 130px;
+      }
+
+      /* Chair */
+      .chair-profile-inner {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .chair-meta {
+        text-align: center;
+      }
+
+      .chair-profile {
+        justify-content: center;
+      }
+
+      .chair-social-wrap {
+        align-items: center;
+      }
+
+      /* Page sections */
+      .page-sections {
+        padding: 0 16px;
+      }
+
+      .section {
+        padding: 28px 0;
+      }
+
+      /* Notices */
+      .alert-box {
+        padding: 12px;
+      }
+
+      .notices-dark-box {
+        padding: 16px;
+      }
+
+      /* Tax table */
+      .deduct-table tbody td,
+      .deduct-table thead th {
+        padding: 0 12px;
+        font-size: 16px;
+      }
+
+    }
+
+    /* ══════════════════════════════════════
+       HEADER OPTIONS (review only) — switcher + 3 hero designs
+    ══════════════════════════════════════ */
+    .ho-switch {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 999px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .15);
+      white-space: nowrap;
+    }
+
+    .ho-switch-label {
+      padding: 0 8px 0 12px;
+      color: var(--cement-dark);
+    }
+
+    .ho-switch button {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 8px 16px;
+      color: var(--carbon);
+      cursor: pointer;
+      transition: color .2s ease, background .2s ease;
+    }
+
+    .ho-switch button:hover {
+      color: var(--har-blue);
+    }
+
+    .ho-switch button.is-active {
+      background: var(--dark-har-blue);
+      color: #fff;
+    }
+
+    .rv-opt {
+      display: none;
+    }
+
+    .rv-opt.is-active {
+      display: block;
+    }
+
+    /* Shared container — same as page: 1200px, 15px sides on desktop */
+    .ho-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+
+    .ho-image img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    /* Two-line links (Non-MLS / FAQ | Contact Us) — reused by all options */
+    .ho-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ho-links-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .ho-links a {
+      color: var(--har-blue);
+      white-space: nowrap;
+      transition: color .2s ease;
+    }
+
+    .ho-links a:hover {
+      color: var(--dark-har-blue);
+      text-decoration: none;
+    }
+
+    .ho-links-row a {
+      padding: 0 10px;
+    }
+
+    .ho-links .pay-divider {
+      background: var(--cloud-sky);
+    }
+
+    .ho-btn {
+      display: block;
+      width: 100%;
+    }
+
+    /* ─────────── OPTION A — Light split ─────────── */
+    .ho-a {
+      background: var(--cloud-sky-light);
+      border-bottom: 1px solid var(--cloud-sky);
+    }
+
+    .ho-a .ho-inner {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      padding-top: 40px;
+      padding-bottom: 40px;
+    }
+
+    .ho-a-text {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ho-a-text h1 {
+      color: var(--dark-har-blue);
+      line-height: 1.15;
+    }
+
+    .ho-a-text>p {
+      color: var(--carbon);
+      line-height: 1.6;
+    }
+
+    .ho-a-pay {
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 12px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .06);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .ho-a-pay-copy {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ho-a-pay-copy h2,
+    .ho-a-pay-copy p {
+      color: var(--carbon);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .ho-a-pay-actions {
+      flex: 0 0 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ho-a .ho-image {
+      flex: 0 0 440px;
+    }
+
+    .ho-a .ho-image img {
+      max-height: 320px;
+    }
+
+    /* ─────────── OPTION B — Blue, card-free ─────────── */
+    .ho-b {
+      background: var(--dark-har-blue);
+    }
+
+    .ho-b .ho-inner {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      padding-top: 40px;
+      padding-bottom: 40px;
+    }
+
+    .ho-b-text {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ho-b-text h1 {
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .ho-b-text>p {
+      color: rgba(255, 255, 255, .85);
+      line-height: 1.6;
+    }
+
+    /* same translucent panel as the page's "Payment Deadline Date" box */
+    .ho-b-pay {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .35);
+      border-radius: 8px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .ho-b-pay-copy {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ho-b-pay-copy h2,
+    .ho-b-pay-copy p {
+      color: #fff;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .ho-b-pay-copy p {
+      color: rgba(255, 255, 255, .85);
+    }
+
+    .ho-b-pay-actions {
+      flex: 0 0 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ho-b .ho-links a {
+      color: #fff;
+    }
+
+    .ho-b .ho-links a:hover {
+      color: var(--extra-light-blue);
+    }
+
+    .ho-b .ho-links .pay-divider {
+      background: rgba(255, 255, 255, .35);
+    }
+
+    .ho-b .ho-image {
+      flex: 0 0 440px;
+    }
+
+    .ho-b .ho-image img {
+      max-height: 320px;
+    }
+
+    /* ─────────── OPTION C — Blue banner + overlapping pay bar ─────────── */
+    .ho-c-band {
+      background: var(--dark-har-blue);
+    }
+
+    .ho-c-band .ho-inner {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      padding-top: 32px;
+      padding-bottom: 72px;
+    }
+
+    .ho-c-text {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ho-c-text h1 {
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .ho-c-text p {
+      color: rgba(255, 255, 255, .85);
+      line-height: 1.6;
+      max-width: 520px;
+    }
+
+    .ho-c .ho-image {
+      flex: 0 0 340px;
+    }
+
+    .ho-c .ho-image img {
+      max-height: 250px;
+    }
+
+    .ho-c-barwrap {
+      position: relative;
+      z-index: 2;
+      margin-top: -48px;
+      padding-bottom: 32px;
+    }
+
+    .ho-c-bar {
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(4, 34, 128, .12), 0 1px 4px rgba(4, 34, 128, .08);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .ho-c-bar-copy {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ho-c-bar-copy h2,
+    .ho-c-bar-copy p {
+      color: var(--carbon);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .ho-c-bar-actions {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .ho-c-bar-actions .ho-btn {
+      width: 260px;
+    }
+
+    .ho-c .ho-links {
+      align-items: flex-start;
+    }
+
+    .ho-c .ho-links-row a:first-child {
+      padding-left: 0;
+    }
+
+    /* ─────────── Responsive ─────────── */
+    @media (max-width: 1200px) {
+      .ho-inner {
+        padding-left: 40px;
+        padding-right: 40px;
+      }
+
+      .ho-a .ho-image,
+      .ho-b .ho-image {
+        flex-basis: 340px;
+      }
+
+      .ho-c .ho-image {
+        flex-basis: 280px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+
+      .ho-a .ho-inner,
+      .ho-b .ho-inner {
+        gap: 32px;
+      }
+
+      .ho-a .ho-image,
+      .ho-b .ho-image {
+        flex-basis: 260px;
+      }
+
+      .ho-a-pay,
+      .ho-b-pay {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+      }
+
+      .ho-a-pay-copy,
+      .ho-b-pay-copy {
+        text-align: center;
+      }
+
+      .ho-a-pay-actions,
+      .ho-b-pay-actions {
+        flex-basis: auto;
+      }
+
+      .ho-c .ho-image {
+        flex-basis: 220px;
+      }
+
+      .ho-c-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .ho-c-bar-actions {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .ho-c-bar-actions .ho-btn {
+        width: 100%;
+      }
+
+      .ho-c .ho-links {
+        align-items: center;
+      }
+
+      .ho-c .ho-links-row a:first-child {
+        padding-left: 10px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .ho-inner {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .ho-image {
+        display: none;
+      }
+
+      .ho-a .ho-inner,
+      .ho-b .ho-inner {
+        padding-top: 28px;
+        padding-bottom: 28px;
+      }
+
+      .ho-c-band .ho-inner {
+        padding-top: 28px;
+        padding-bottom: 64px;
+      }
+
+      .ho-a-text h1,
+      .ho-b-text h1,
+      .ho-c-text h1 {
+        font-size: 28px;
+      }
+
+      .ho-a-pay,
+      .ho-b-pay,
+      .ho-c-bar {
+        padding: 20px;
+      }
+
+      .ho-switch-label {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .ho-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .ho-a-text h1,
+      .ho-b-text h1,
+      .ho-c-text h1 {
+        font-size: 26px;
+      }
+
+      .ho-a-pay,
+      .ho-b-pay,
+      .ho-c-bar {
+        padding: 16px;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       SECTION REVIEW BARS (review only — remove once options are approved)
+    ══════════════════════════════════════ */
+    .rv-opt {
+      display: none;
+    }
+
+    .rv-opt.is-active {
+      display: block;
+    }
+
+    .rv-bar {
+      background: var(--yellow-light);
+      border-top: 1px dashed var(--yellow-dark);
+      border-bottom: 1px dashed var(--yellow-dark);
+    }
+
+    .page-sections .rv-bar {
+      max-width: 1200px;
+      margin: 24px auto 0;
+      border: 1px dashed var(--yellow-dark);
+      border-radius: 8px;
+    }
+
+    .rv-bar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rv-bar-label {
+      color: #5a3d00;
+    }
+
+    .rv-bar-btns {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .rv-bar button {
+      border: 1px solid var(--cloud-sky);
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 14px;
+      color: var(--carbon);
+      cursor: pointer;
+      transition: color .2s ease, background .2s ease;
+    }
+
+    .rv-bar button:hover {
+      color: var(--har-blue);
+    }
+
+    .rv-bar button.is-active {
+      background: var(--dark-har-blue);
+      border-color: var(--dark-har-blue);
+      color: #fff;
+    }
+
+    /* ─────────── CHAIR — Option A: contained card ─────────── */
+    .cha {
+      background: var(--cement-light);
+      border-bottom: 1px solid var(--cloud-sky);
+      padding: 40px 0;
+    }
+
+    .cha-card {
+      display: flex;
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .06);
+      overflow: hidden;
+    }
+
+    .cha-profile {
+      flex: 0 0 360px;
+      padding: 28px 24px;
+      border-right: 1px solid var(--cloud-sky);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .cha-photo,
+    .chb-photo {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--cloud-sky);
+      flex-shrink: 0;
+    }
+
+    .cha-photo {
+      width: 140px;
+      height: 140px;
+    }
+
+    .cha-photo img,
+    .chb-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .cha-name,
+    .chb-name {
+      color: var(--carbon);
+      line-height: 1.2;
+    }
+
+    .cha-title,
+    .chb-title {
+      color: var(--carbon);
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    /* space above and below the separator line */
+    .cha-profile .chair-social-wrap {
+      width: 100%;
+      margin-top: 16px;
+      padding-top: 16px;
+    }
+
+    .cha-letter {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cha-letter h3,
+    .chb-letter h3 {
+      color: var(--carbon);
+      line-height: 1.5;
+    }
+
+    .cha-letter p,
+    .chb-letter p {
+      color: var(--carbon);
+      line-height: 1.75;
+    }
+
+    .cha-letter .read-more,
+    .chb-letter .read-more {
+      color: var(--har-blue);
+    }
+
+    /* ─────────── CHAIR — Option B: letter with signature row ─────────── */
+    .chb {
+      background: var(--cement-light);
+      border-bottom: 1px solid var(--cloud-sky);
+      padding: 40px 0;
+    }
+
+    .chb-card {
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .06);
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chb-letter {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chb-sign {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid var(--cloud-sky);
+    }
+
+    .chb-photo {
+      width: 80px;
+      height: 80px;
+    }
+
+    .chb-meta {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .chb-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ─────────── TREPAC — Option A ─────────── */
+    .tpa-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .tpa-logo {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .06);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* The logo file is a white circle on black corners; scaling it up slightly
+       pushes its edge (and the dark ring) outside the frame so only one border shows */
+    .tpa-logo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.1);
+    }
+
+    .tpa-head .section-title {
+      margin-bottom: 2px;
+    }
+
+    .tpa-sub {
+      color: var(--cement-dark);
+      line-height: 1.5;
+    }
+
+    .tpa-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .tpa-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tpa-body p {
+      color: var(--carbon);
+      line-height: 1.75;
+    }
+
+    .tpa-body a {
+      color: var(--har-blue);
+    }
+
+    .tpa-body a:hover {
+      color: var(--dark-har-blue);
+      text-decoration: none;
+    }
+
+    .tpa-stat {
+      background: var(--green-light);
+      border: 1px solid rgba(1, 131, 97, 0.2);
+      border-radius: 14px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      color: var(--green-dark);
+    }
+
+    .tpa-stat .amount {
+      line-height: 1.1;
+    }
+
+    .tpa-invest {
+      background: var(--cloud-sky-light);
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 240px;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .tpa-invest p {
+      color: var(--carbon);
+      line-height: 1.6;
+    }
+
+    .tpa-invest a:not(.btn-pink-outline) {
+      color: var(--har-blue);
+    }
+
+    .tpa-invest a:not(.btn-pink-outline):hover {
+      color: var(--dark-har-blue);
+      text-decoration: none;
+    }
+
+    .tpa-invest-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ─────────── NOTICES — Option A: light, deadline tile + list ─────────── */
+    .nta-top {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .nta-deadline {
+      background: var(--dark-har-blue);
+      border-radius: 14px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .nta-alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nta-alerts .alert-box {
+      flex: 1 1 auto;
+    }
+
+    .nta-list {
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .06);
+    }
+
+    .nta-row {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--cloud-sky);
+    }
+
+    .nta-row:last-child {
+      border-bottom: none;
+    }
+
+    .nta-row .notice-card-head {
+      align-items: flex-start;
+    }
+
+    .nta-row .notice-card-head .dot {
+      margin-top: 9px;
+    }
+
+    .nta-row p {
+      color: var(--carbon);
+      line-height: 1.6;
+    }
+
+    /* ─────────── NON-DEDUCTIBLE — Option A: table + notes side by side ─────────── */
+    .nda-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .nda-table-wrap {
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .06);
+    }
+
+    .nda-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .nda-table th {
+      background: var(--cloud-sky-light);
+      color: var(--carbon);
+      padding: 14px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--cloud-sky);
+    }
+
+    .nda-table td {
+      padding: 14px 20px;
+      color: var(--carbon);
+      border-bottom: 1px solid var(--cloud-sky);
+    }
+
+    .nda-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .nda-table th:last-child,
+    .nda-table td:last-child {
+      text-align: right;
+    }
+
+    .nda-table td:last-child {
+      color: var(--carbon);
+    }
+
+    .nda-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .nda-footer {
+      background: var(--cement-light);
+      border-radius: 8px;
+      padding: 16px 18px;
+      color: var(--carbon);
+      line-height: 1.6;
+    }
+
+    /* ─────────── FAQ — Option A: separate cards ─────────── */
+    .fqa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fqa-list .faq-item {
+      border: 1px solid var(--cloud-sky);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .06);
+      transition: border-color .2s ease;
+    }
+
+    .fqa-list .faq-item:last-child {
+      border-bottom: 1px solid var(--cloud-sky);
+    }
+
+    .fqa-list .faq-item:has(.faq-question.open) {
+      border-color: var(--har-blue);
+    }
+
+    .fqa-list .faq-question {
+      padding: 0 20px;
+    }
+
+    .fqa-list .faq-question.open {
+      background: #fff;
+    }
+
+    .fqa-list .faq-answer.open {
+      border-top-color: transparent;
+    }
+
+    .fqa-list .faq-answer-body {
+      padding: 0 20px 18px;
+    }
+
+    /* ─────────── CONTACT — Option A: blue band with action buttons ─────────── */
+    .cta-box {
+      background: var(--cloud-sky-light);
+      border: 1px solid var(--cloud-sky);
+      border-radius: 14px;
+      padding: 32px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .cta-text {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .cta-text h3 {
+      color: var(--carbon);
+      margin-bottom: 8px;
+    }
+
+    .cta-text p {
+      color: var(--carbon);
+      line-height: 1.7;
+      max-width: 640px;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .page-wrap .cta-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--cloud-sky);
+      color: var(--har-blue);
+      border-radius: 8px;
+      padding: 12px 18px;
+      white-space: nowrap;
+      transition: color .2s ease;
+    }
+
+    .page-wrap .cta-action:hover {
+      color: var(--dark-har-blue);
+      text-decoration: none;
+    }
+
+    .cta-action svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ─────────── Section options — responsive ─────────── */
+    @media (max-width: 1200px) {
+      .page-sections .rv-bar-inner {
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+
+      .rv-bar-inner {
+        padding-left: 40px;
+        padding-right: 40px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .cha-card {
+        flex-direction: column;
+      }
+
+      .cha-profile {
+        flex-basis: auto;
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        border-right: none;
+        border-bottom: 1px solid var(--cloud-sky);
+        gap: 20px;
+      }
+
+      .cha-profile .chair-social-wrap {
+        align-items: flex-start;
+      }
+
+      .tpa-grid,
+      .nda-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .tpa-stat {
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 16px;
+      }
+
+      .nta-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .cta-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .rv-bar-inner {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .cha,
+      .chb {
+        padding: 24px 0;
+      }
+
+      .cha-profile {
+        flex-direction: column;
+        text-align: center;
+        padding: 24px 20px;
+      }
+
+      .cha-profile .chair-social-wrap {
+        align-items: center;
+      }
+
+      .cha-letter,
+      .chb-card {
+        padding: 24px 20px;
+      }
+
+      .chb-sign {
+        flex-wrap: wrap;
+      }
+
+      .chb-actions {
+        flex-basis: 100%;
+        align-items: flex-start;
+      }
+
+      .tpa-invest {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 20px;
+      }
+
+      .nta-top {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .nta-row {
+        padding: 16px 20px;
+      }
+
+      .cta-box {
+        padding: 24px 20px;
+      }
+
+      .cta-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .page-wrap .cta-action {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .rv-bar-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .tpa-stat {
+        flex-direction: column;
+        text-align: center;
+        align-items: center;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       HEADER — Option B5.3 (larger illustration + deadline strip in the pay panel)
+    ══════════════════════════════════════ */
+    /* pay-panel heading follows the panel's alignment (centred on tablet/mobile) */
+    .ho-a-pay-copy h2,
+    .ho-b-pay-copy h2 {
+      /* har-base.css forces h2 { text-align: left !important } */
+      text-align: inherit !important;
+    }
+
+    /* B5 — larger illustration that runs into the right margin */
+    .ho-b--bleed {
+      overflow: hidden;
+    }
+
+    .ho-b--bleed .ho-image {
+      flex: 0 0 540px;
+      margin-right: -80px;
+    }
+
+    .ho-b--bleed .ho-image img {
+      max-height: 400px;
+    }
+
+    @media (max-width: 1200px) {
+      .ho-b--bleed .ho-image {
+        flex-basis: 380px;
+        margin-right: -40px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .ho-b--bleed .ho-image {
+        flex-basis: 260px;
+        margin-right: 0;
+      }
+    }
+
+    /* Deadline strip across the top of the pay panel */
+    .ho-b-pay--strip {
+      flex-wrap: wrap;
+      row-gap: 16px;
+    }
+
+    .ho-b-dl-strip {
+      flex: 0 0 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, .2);
+      color: var(--extra-light-blue);
+    }
+
+    .ho-b-dl-strip strong {
+      color: var(--yellow-dark);
+    }
+
+    .ho-b-dl-strip svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: var(--yellow-dark);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (max-width: 1024px) {
+      .ho-b-dl-strip {
+        justify-content: center;
+      }
+    }
+    /* Pay row as the last row of the Important Notices list (same button as the header) */
+    .nta-row--cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .nta-row--cta p {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .nta-pay-actions {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .nta-pay-actions .ho-btn {
+      width: auto;
+      padding: 12px 28px;
+      white-space: nowrap;
+    }
+
+    .page-wrap .nta-pay-link {
+      color: var(--har-blue);
+      white-space: nowrap;
+      transition: color .2s ease;
+    }
+
+    .page-wrap .nta-pay-link:hover {
+      color: var(--dark-har-blue);
+      text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+      .nta-row--cta {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 12px;
+      }
+
+      .nta-pay-actions {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 12px;
+      }
+
+      .nta-pay-actions .ho-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body class="font_size--large">
+
+  <script src="ai-notice.js" data-page="Dues Manager - Landing Page"></script>
+
+  <!-- HAR header (exact copy from HTML_2020/mortgage_center/mortgage_center_bar.html) -->
+  <nav class="navbar navbar-expand-md har-nav">
+    <div class="container container--v2">
+      <!--<a id="HamIcon" href="javascript:void(0);"><img style="width:24px;" src="https://content.harstatic.com/resources/images/icons/svg/hamburg_icon.svg"></a>-->
+      <a class="navbar-brand" href="/"><img fetchPriority="high" alt="HAR"
+          src="https://content.harstatic.com/resources/images/common/logo-blue.svg"></a>
+      <a class="resp_nav_close" href="#"><img loading="lazy" style="width:14px;" fetchPriority="high" alt="HAR"
+          src="https://content.harstatic.com/media/icons/close.svg"></a>
+
+      <div class="collapse navbar-collapse" id="MainNavBar">
+
+        <a class="resp_nav_logo" href="/"><img fetchPriority="high" style="width:56px;" alt="HAR"
+            src="https://content.harstatic.com/resources/images/common/logo-blue.svg"></a>
+        <ul class="navbar-nav mr-auto">
+          <li class="nav-item dropdown ">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+              aria-expanded="false">
+              Buy/Rent
+              <img loading="lazy" fetchPriority="low" alt="dropdown image" class="linkarrow"
+                src="https://content.harstatic.com/resources/images/icons/red_down_arrow.svg">
+            </a>
+            <div class="dropdown-menu dropdown-buyrent" aria-labelledby="navbarDropdown">
+              <ul class="dropdown-content font_size--medium font_weight--semi_bold">
+                <li>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Buy</li>
+                    <li><a href="/search/single_family_homes">Single Family Homes</a></li>
+                    <li><a href="/search/townhouse_condo">Townhouses/Condos</a></li>
+                    <li><a href="/search/multi_family">Multi-Family Homes</a></li>
+                    <li><a href="/search/residential_lots_and_land">Land and Lots</a></li>
+                    <li><a href="/search/country_homes_acreage">Country Homes/Acreage</a></li>
+                    <li><a href="/search?for_sale=1&prop_type=HIR">Mid/High-Rise Condos </a></li>
+                    <li><a href="/mapsearch">Search by Map</a></li>
+
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Rent</li>
+                    <li><a href="/rentals">Rental Search</a></li>
+                    <li><a href="/search/single_family_homes?for_sale=0">Single Family Homes</a></li>
+                    <li><a href="/search/townhouse_condo?for_sale=0">Townhouses/Condos</a></li>
+                    <li><a href="/search/multi_family?for_sale=0">Multi-Family Homes</a></li>
+                    <li><a href="/search?for_sale=0&prop_type=HIR">Mid/High-Rise Condos </a></li>
+                    <!--
+                                    <li><a href="/search/residential_lots_and_land?for_sale=0">Residential Lots &amp; Land</a></li>
+
+                                    <li><a href="/search/country_homes_acreage?for_sale=0">Country Homes/Acreage</a></li>
+                                    -->
+
+                    <li><a href="/apartments">Apartments</a></li>
+                    <li><a href="/mobile/#rental">Rentals App</a></li>
+                    <li><a href="/mapsearch?for_sale=0">Search by Map</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Specialties</li>
+                    <li><a href="/drivetimesearch/">Drive Time <img width="15px"
+                          src="https://content.harstatic.com/media/icons/DriveTime.svg"></a></li>
+                    <li><a href="/new-homes-by-city">Just Listed</a></li>
+                    <li><a href="/openhouse">Open Houses</a></li>
+                    <li><a href="/new-construction-by-city">New Homes</a></li>
+                    <li><a href="/luxury-homes-for-sale-by-city">Luxury Homes</a></li>
+                    <li><a href="/lots-and-land-for-sale-by-city">Land and Lots</a></li>
+                    <li><a href="/price-reduced-homes-by-city">Price Reduction</a></li>
+                    <li><a href="/foreclosed-homes-by-city">Foreclosure</a></li>
+                    <li><a href="https://www.commgate.com/" target="_blank">Commercial Properties</a></li>
+                    <li><a href="/international">Global Properties (International)</a></li>
+
+
+                  </ul>
+
+                  <div class="graphics_section font_weight--regular">
+                    <div class="border_radius--round bg_color_har_blue color_snow_white p-4 mb-2">
+                      <h3 tabindex="0" class="color_snow_white">Enjoy all Benefits of HAR.com</h3>
+                      <div class="pb-3">Save searches and favorites, ask questions, and connect with agents through
+                        seamless mobile and web experience, by creating an HAR account.</div>
+                      <a href="/login/createaccount?" class="btn btn--prominent">Sign up / Create an account</a>
+                      <a href="/login" class="btn btn--shapeless"><span class="color_snow_white">Sign In</span></a>
+                    </div>
+
+                    <div class="p-4">
+                      <h3 tabindex="0" class="mb-2">Get the Top Real Estate App</h3>
+                      <div class="pb-3 d-flex">
+                        <div class="mr-3">
+                          <img loading="lazy" fetchPriority="low" alt="Full Star" class="pb-1"
+                            src="https://content.harstatic.com/media/icons/stars/star_full.svg">
+                          <img loading="lazy" fetchPriority="low" alt="Full Star" class="pb-1"
+                            src="https://content.harstatic.com/media/icons/stars/star_full.svg">
+                          <img loading="lazy" fetchPriority="low" alt="Full Star" class="pb-1"
+                            src="https://content.harstatic.com/media/icons/stars/star_full.svg">
+                          <img loading="lazy" fetchPriority="low" alt="Full Star" class="pb-1"
+                            src="https://content.harstatic.com/media/icons/stars/star_full.svg">
+                          <img loading="lazy" fetchPriority="low" alt="Half and quarter star" class="pb-1"
+                            src="https://content.harstatic.com/media/icons/stars/star_half_and_quarter.svg">
+                        </div>
+                        <div class="color_cement_dark">4.8 • 130K Ratings</div>
+                      </div>
+                      <div class="pb-2">
+                        <a rel="nofollow" class="d-inline-block pr-3 pb-3"
+                          href="https://itunes.apple.com/us/app/har-com-houston-real-estate/id386981161"><img
+                            loading="lazy" fetchPriority="low" style="max-width:123px;"
+                            src="https://content.harstatic.com/media/icons/download-on-the-app-store-black.svg"
+                            alt="Download on the App Store"></a>
+                        <a rel="nofollow" class="d-inline-block pb-3"
+                          href="https://play.google.com/store/apps/details?id=com.har.androidapp&amp;hl=en"><img
+                            loading="lazy" fetchPriority="low" style="max-width:135px;"
+                            src="https://content.harstatic.com/media/icons/google-play-badge_black.svg"
+                            alt="Get it on Google Play"></a>
+                      </div>
+                      <a href="/mobile/" class="font_weight--semi_bold font_size--medium">View other HAR apps -></a>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="nav-item dropdown cols_3 ">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+              aria-expanded="false">
+              Home Values
+              <img loading="lazy" fetchPriority="low" alt="dropdown image" class="linkarrow"
+                src="https://content.harstatic.com/resources/images/icons/red_down_arrow.svg">
+            </a>
+            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <ul class="dropdown-content  font_size--medium font_weight--semi_bold">
+                <li>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Home Values</li>
+                    <li><a href="/homevalues">Home Values Search</a></li>
+                    <li><a href="/homevalues/compare">Compare Home Values Instantly</a></li>
+                    <li><a href="/homevalues/TexasAppraisalDistricts">List of Appraisal Districts</a></li>
+                    <li><a href="/insight_category/homevalue">Home Value Resource</a></li>
+                    <li><a href="/homeownersvideos/category/view/home-value/homevalue">Videos about Home Values</a></li>
+                    <!---
+                                    <li class="font_size--large font_weight--bold color_black pb-3">\Home</li>
+                                    <li><a href="/sell_your_home">Ready to sell your home?</a></li>
+                                    <li><a href="#">Home selling guide</a></li>
+                                    <li><a href="/homevalues">See your home's value</a></li>
+                                                                        <li><a href="/realestatepro#Nearby" class="agent-request-callback">Connect with a local expert</a></li>
+                                                                        <li><a href="#">Get Marketinsight</a></li>-->
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Home Selling Tips & Tools</li>
+                    <li><a href="/mortgage/calculators/buying-vs-renting-calculator/HF05">Buying vs Renting
+                        Calculator</a></li>
+                    <li><a href="/insight_category/selling">Home Selling</a></li>
+                    <li><a href="/answers_category/home-selling_14">Selling Q&A</a></li>
+                    <li><a href="/blogs_category/home-selling_14">Latest Blogs about Selling</a></li>
+                  </ul>
+                  <div class="graphics_section">
+                    <div class="font_size--large_extra_extra font_weight--bold color_black pb-3"
+                      style="max-width:250px;">Compare the Value of your House!</div>
+                    <div class="color_slate font-weight-normal font_size--small pb-3">Try our new tool that lets you
+                      compare home values instantly from leading sources.</div>
+                    <a href="/homevalues/compare" class="btn btn--prominent mb-5">Get Home Value Comparables</a>
+                    <img loading="lazy" fetchPriority="low" alt="Home Values" class="img-fluid"
+                      src="https://content.harstatic.com/media/temprary/menu_graphics_2.webp">
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="nav-item dropdown ">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+              aria-expanded="false">
+              Explore
+              <img loading="lazy" fetchPriority="low" alt="dropdown image" class="linkarrow"
+                src="https://content.harstatic.com/resources/images/icons/red_down_arrow.svg">
+            </a>
+            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <ul class="dropdown-content  font_size--medium font_weight--semi_bold">
+                <li>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Schools</li>
+                    <li><a href="/school">School Finder</a></li>
+                    <li><a href="/school/search-compare">Compare Schools in Texas</a></li>
+                    <li><a href="/best_elementary_schools">Best Elementary Schools</a></li>
+                    <li><a href="/best_middle_schools">Best Middle Schools</a></li>
+                    <li><a href="/best_high_schools">Best High Schools</a></li>
+                    <li><a href="/charter_schools">Charter Schools</a></li>
+                    <li><a href="/texas_private_schools">Private Schools</a></li>
+                    <li><a href="/top_high_schools_by_SAT">High Schools with Top SAT Scores</a></li>
+                    <li><a href="/school/texas_school_districts">School Districts</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Communities</li>
+                    <li><a href="/neighborhoods">Neighborhoods</a></li>
+                    <li><a href="/highrisefinder">High-Rise Living</a></li>
+                    <li><a href="/golfcourses">Golf Course Communities</a></li>
+                    <li><a href="/masterplanned">Master-Planned Communities</a></li>
+                    <li><a href="/seniorliving">Senior Living</a></li>
+                    <li><a href="/historic_districts">Historic Districts</a></li>
+                    <li><a href="/texasrealestate?tab=city">Texas City</a></li>
+                    <li><a href="/texasrealestate?tab=county">Texas County</a></li>
+                    <li><a href="/texasrealestate?tab=zip">Texas Zip Code</a></li>
+                    <li><a href="/homevalues/TexasAppraisalDistricts">Appraisal Districts</a></li>
+                    <li><a href="/texasrealestate/waterdistricts">Water Districts</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Resources</li>
+                    <li><a href="/answers">Ask a Pro / Community</a></li>
+                    <li><a href="/insight">RealInsight (Newsletter) </a></li>
+
+                    <li><a href="/blogs">Real Estate Blogs</a></li>
+                    <li><a href="/flood">Flood Resource</a></li>
+                    <li><a href="/content/consumer_knowledge">Knowledge Videos</a></li>
+                    <li><a href="/content/homeowners_videos">Homeowner Videos</a></li>
+                    <li><a href="/dictionary">Knowledge Base</a></li>
+                    <li><a href="/content/houston_neighborhood_videos">Houston Neigborhood Videos</a></li>
+                    <li><a href="/texasrealestate/?tab=mktarea">Market Areas</a></li>
+                    <li><a href="https://cms.har.com/tools">View All Tools</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Commercial</li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=RETAIL">Retail</a>
+                    </li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=OFFICE">Office</a>
+                    </li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=INDUSTRIAL">Industrial</a>
+                    </li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=LIFE_SCIENCE">Life
+                        Science</a></li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=LAND">Land</a>
+                    </li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=FARM_RANCH">Farm/Ranch</a>
+                    </li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=HOSPITALITY">Hospitality</a>
+                    </li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=SPECIALTY">Specialty</a>
+                    </li>
+                    <li><a
+                        href="https://commgate.com/search/#/search/grid?bounds=29.905372412150157,-95.1553918031829,29.19815276895737,-96.3913537172454&locations=%7B%22geographies%22%3A%5B%7B%22regionCode%22%3A%22TX%22,%22country%22%3A%7B%22countryCode%22%3A%22USA%22%7D%7D%5D%7D&propertyCategories=MULTIFAMILY">Multi-Family</a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+
+          <li class="nav-item dropdown ">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+              aria-expanded="false">
+              Agents
+              <img loading="lazy" fetchPriority="low" alt="dropdown image" class="linkarrow"
+                src="https://content.harstatic.com/resources/images/icons/red_down_arrow.svg">
+            </a>
+            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <ul class="dropdown-content  font_size--medium font_weight--semi_bold">
+                <li>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Agents/Brokers</li>
+                    <li><a href="/realestatepro">Real Estate Agents</a></li>
+                    <li><a href="/realestatepro/search?search_type=member&term=&officecity=&officezip=&rating=1">Agents
+                        with Ratings</a></li>
+                    <li><a href="/content/platinum_agent">Platinum Agents </a></li>
+                    <li><a href="/realestatepro/multilingual">Multi-lingual Agents</a></li>
+                    <li><a href="/realestatepro/multicultural">Multi-cultural Agents</a></li>
+                    <li><a href="/realestatepro/designations">Agents with Designations</a></li>
+                    <li><a href="/realestatepro/brokers">Real Estate Firms</a></li>
+                    <li><a href="/trec">Texas Real Estate Directory</a></li>
+                    <li><a href="/realestatepro/listby/city">Agents by City</a></li>
+                    <li><a href="/realestatepro/listby/zipcode">Agents by Zip Code</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Service Providers</li>
+                    <li><a href="/realestatepro/serviceproviders">Local Service Providers</a></li>
+                    <li><a href="/service_providers/inspectors/INSP">Inspectors</a></li>
+                    <li><a href="/service_providers/mortgage-services/MORT">Mortgage Services</a></li>
+                    <li><a href="/service_providers/insurance-_-general/INSGEN">Insurance/ General</a></li>
+                    <li><a href="/service_providers/pest-control/PEST">Termite & Pests</a></li>
+                    <li><a href="/service_providers/staging/STAGE">Home Staging</a></li>
+                    <!--<li><a href="/service_providers/builders/BUILD">Builders</a></li>-->
+                    <li><a href="https://www.har.com/joinhar/signup?type=AF">Service Provider Sign up</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">For Pros</li>
+                    <li><a href="/mobile">HAR.com Mobile App</a></li>
+                    <li><a href="/content/realtor">HAR Members Area</a></li>
+                    <li><a href="/agentmax/signup?cmp=1">Texas Realtors Claim Your Profile</a></li>
+                    <li><a href="https://www.har.com/education">Find Real Estate Training </a></li>
+                    <li><a href="https://cms.har.com/cer/">Join Client Experience Rating</a></li>
+                    <li><a href="/directions">Route Planner / Directions</a></li>
+                    <li><a href="https://cms.har.com/media/">Media App</a></li>
+                    <li><a href="https://cms.har.com/openhouse/">Open House Registry App</a></li>
+                    <li><a href="/mobile/#TexasAgents">Texas Real Estate Directory App</a></li>
+                    <li><a href="/trec">Texas Real Estate Directory</a></li>
+                    <li><a href="https://www.har.com/joinhar">Become a HAR Member</a></li>
+                    <li><a href="/content/page/platinum_services">Become a Platinum Agent</a></li>
+                    <li><a href="https://www.har.com/joinhar/signup?type=AF&trec_num=">Become an Affiliate Member</a>
+                    </li>
+
+                    <li><a href="https://cms.har.com/realtor-pros-tools/">Other Tools for Agents </a></li>
+                  </ul>
+                  <div class="graphics_section">
+                    <div class="border-bottom pb-3 mb-3">
+                      <div class="font_size--large_extra_extra font_weight--bold color_black pb-3"
+                        style="max-width:250px;">Ask a Pro</div>
+                      <div class="color_slate font-weight-normal font_size--small pb-3">Find real estate questions &
+                        answers.
+                        Share insights and experience. Get answers, ask questions and more.
+                      </div>
+                      <a href="/answers" class="btn btn--prominent mb-3">Learn More</a>
+                    </div>
+                    <div class="pb-3 mb-3">
+                      <div class="font_size--large_extra_extra font_weight--bold color_black pb-3"><span
+                          class="pr-lg-3 pr-md-2 pr-0">Online Store</span> <img loading="lazy" fetchPriority="low"
+                          alt="Online Store" class="img-fluid mt-2"
+                          src="https://content.harstatic.com/media/temprary/realtor_store_logo.png"></div>
+                      <!--<div class="color_slate font-weight-normal font_size--small pb-3">Try our new tool that lets you compare home values instantly from leading sources.</div>-->
+                      <a href="https://store.har.com/" class="btn btn--ordinary mb-3">Learn More</a>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="nav-item dropdown cols_3 ">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+              aria-expanded="false">
+              Mortgage
+              <img loading="lazy" fetchPriority="low" alt="dropdown image" class="linkarrow"
+                src="https://content.harstatic.com/resources/images/icons/red_down_arrow.svg">
+            </a>
+            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <ul class="dropdown-content  font_size--medium font_weight--semi_bold">
+                <li>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Mortgage</li>
+                    <li><a href="/mortgage">Mortgage Center</a></li>
+                    <li><a href="/mortgage/rates-nearby">Mortgage Rates Nearby</a></li>
+                    <li><a href="/mortgage/calculator">Mortgage Calculator</a></li>
+                    <li><a href="/blogs_category/mortgage-and-finance_20">Mortgage & Finance Articles</a></li>
+                    <li><a href="/mortgagedictionary">Mortgage Dictionary</a></li>
+                    <li><a href="/downpayment">Down Payment Assistance Programs</a></li>
+                    <li><a href="/homeownersvideos/category/view/financial/financial">Financial Videos</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Home Financing</li>
+                    <li><a href="/mortgage/calculators/should-i-refinance/HF01">Should I refinance?</a></li>
+                    <li><a href="/mortgage/calculators/how-much-will-my-fixed-rate-mortgage-payment-be/HF02">How much
+                        will my fixed rate mortgage payment be?</a></li>
+                    <li><a href="/mortgage/calculators/how-much-will-my-adjustable-rate-mortgage-payments-be/HF03">How
+                        much will my adjustable rate mortgage payments be?</a></li>
+                    <li class="pb-2"><a href="/mortgage/financialcalculators">See More →</a></li>
+
+                    <li class="font_size--large font_weight--bold color_black pb-3">Personal Financing</li>
+                    <li><a href="/mortgage/calculators/how-much-car-can-i-afford/PC01">How much car can I afford?</a>
+                    </li>
+                    <li><a href="/mortgage/calculators/how-long-will-it-take-to-pay-off-my-credit-card/PC02">How long
+                        will it take to pay off my credit card?</a></li>
+                    <li><a href="/mortgage/calculators/how-much-will-i-need-to-save-for-a-major-purchase/PC04">How much
+                        will I need to save for a major purchase?</a></li>
+                    <li class="pb-2"><a href="/mortgage/financialcalculators">See More →</a></li>
+                  </ul>
+
+
+
+                  <div class="graphics_section">
+                    <div class="row no-gutters pb-4">
+                      <div class="col-auto"><img class="mr-3" style="max-width:60px;"
+                          src="https://content.harstatic.com/media/artwork/payment_assistance.svg"
+                          alt="Down Payment Assistance"></div>
+                      <div class="col font_size--large_extra_extra font_weight--bold color_black">Down Payment
+                        Assistance</div>
+                    </div>
+
+
+                    <div class="color_slate font-weight-normal font_size--medium pb-4">
+                      More than 2,000 down payment assistance programs to help reduce your costs of
+                      homeownership.<br><br>
+                      Active Duty . Reserve/National Guard . Veteran . Educator . Law Enforcement . Firefighter .
+                      Healthcare providers and more
+                    </div>
+                    <a href="/downpayment" class="btn btn--prominent btn--large mb-3">Get Started</a>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+
+          <li class="nav-item dropdown cols_3 ">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+              aria-expanded="false">
+              More...
+            </a>
+            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <ul class="dropdown-content  font_size--medium font_weight--semi_bold">
+                <li>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Real Insight (Newsletter)</li>
+                    <li><a href="/insight_category/buying">Home Buying</a></li>
+                    <li><a href="/insight_category/repair">Home Repair</a></li>
+                    <li><a href="/insight_category/remodeling">Remodeling</a></li>
+                    <li><a href="/insight_category/appraisals">Appraisals</a></li>
+                    <li><a href="/insight_category/insurance">Insurance</a></li>
+                    <li><a href="/insight_category/taxes">Taxes</a></li>
+                    <li><a href="/insight_category/safety">Safety</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">About</li>
+                    <li><a href="/content/realtor">HAR Member Area</a></li>
+                    <li><a href="https://cms.har.com/about-us/">About HAR</a></li>
+                    <li><a href="/content/department/newsroom/">Newsroom</a></li>
+                    <li><a href="/content/webstats">HAR.com/Mobile Statistics</a></li>
+                    <li><a href="https://cms.har.com/advertising-information/">Advertising</a></li>
+                    <li><a href="https://cms.har.com/code-of-ethics/">Code of Ethics</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Contact</li>
+                    <li><a href="https://cms.har.com/help-center/">Help Center</a></li>
+                    <li><a href="https://cms.har.com/contact-us/">Contact us</a></li>
+                    <li><a href="https://cms.har.com/accessibility/">Accessibility</a></li>
+                    <li><a href="https://cms.har.com/privacy-policy-2/">Privacy Policy</a></li>
+                    <li><a href="https://cms.har.com/termsofuse/">Terms of Use</a></li>
+                  </ul>
+                  <div class="graphics_section">
+                    <div class="font_size--large_extra_extra font_weight--bold color_black pb-3"
+                      style="max-width:260px;">Sign up for the RealInsight Newsletter</div>
+                    <div class="color_slate font-weight-normal font_size--small pb-3">Receive informative articles,
+                      local market statistics and helpful information.<span class="font_weight--bold"><a
+                          href="/insight"> Go to RealInsight</a></span></div>
+                    <input type="email" id="realemail2" class="form-control mb-2" name="realemail"
+                      aria-describedby="realemail" placeholder="What’s your email?">
+                    <button type="button" onclick="subscribe('realemail2');"
+                      class="btn btn--prominent mb-3">Subscribe</button>
+                    <div class="color_slate font_size--small_extra font_weight--regular pb-5" style="opacity:0.75;">By
+                      subscribing, you accept our <span class="font_weight--bold">privacy policy.</span></div>
+                  </div>
+                </li>
+
+
+              </ul>
+            </div>
+          </li>
+          <li class="nav-item dropdown resp_user_menu d-md-none d-block">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+              aria-expanded="false">
+              Sign In
+            </a>
+            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <ul class="dropdown-content font_size--medium font-weight-bold">
+                <li>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">Consumer</li>
+                    <li><a href="/login">Sign In</a></li>
+                    <li><a class="" href="/login/createaccount?">Sign up / Create an account</a></li>
+                  </ul>
+                  <ul class="mn_section">
+                    <li class="font_size--large font_weight--bold color_black pb-3">REALTOR® / Pro</li>
+                    <li><a class="" href="/login#member">Sign In</a></li>
+                    <li><a class="" href="https://www.har.com/joinhar"> Become a member</a></li>
+                    <li><a class="" href="https://www.har.com/agentmax"> Claim your profile</a></li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+        <a id="MobileAppDownload" href="/mobile">
+          <div class="pt-5 text-center pb-5 mb-5">
+            <div class="mb-5 pb-5">
+              <div class="font_weight--bold color_carbon font_size--medium ml-auto mr-auto pt-4 mb-4"
+                style="max-width:175px;">Enhance your real estate experience with HAR App</div>
+              <img loading="lazy" fetchPriority="low" alt="Apple Store" class="pr-3"
+                src="https://content.harstatic.com/media/icons/icon-apple-carbon.svg">
+              <img loading="lazy" fetchPriority="low" alt="Google Play" class="pl-3"
+                src="https://content.harstatic.com/media/icons/icon-android-carbon.svg">
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="user_menu">
+        <a class="pr-0" href="/mobile"><img style="width:24px;height: 28px;"
+            src="https://content.harstatic.com/media/icons/mobile_small_darkblue.svg" alt="HAR Mobile Page"></a>
+        <a style="display:none;" href="#" class="search_icon"><img loading="lazy" fetchPriority="low" alt="search"
+            src="https://content.harstatic.com/media/icons/icon-search_black.svg"></a>
+        <!-- <a id="favoritemenu" href="javascript:void(0)"><img alt="search" src="https://content.harstatic.com/media/icons/icon-favorite-off_black.svg"></a>-->
+        <div class="dropdown fav_menu">
+          <a class="dropdown-toggle color_snow_white pl-0" href="#" role="button" id="favoritemenu" aria-haspopup="true"
+            aria-expanded="false">
+            <span style="background-size: cover;" class="heard_icon heart_total ">0</span>
+          </a>
+          <div id="favorite_menu" class="dropdown-menu" data-toggle="collapse" aria-labelledby="favoritemenu">
+            <div class="menu_list">
+
+            </div>
+            <div id="browsefavorites" class="menu_footer text-center"><a class="font_weight--semi_bold"
+                href="/myaccount/bookmarks">View all Favorites</a></div>
+          </div>
+
+        </div>
+        <a id="HamIcon" href="javascript:void(0);"><img fetchPriority="high" alt="menu" style="width:24px;"
+            src="https://content.harstatic.com/media/icons/menu_icon_humberger2.svg"></a>
+
+        <div class="dropdown my_account_menu">
+          <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink2" data-toggle="dropdown"
+            aria-haspopup="true" aria-expanded="false">
+            Sign In
+          </a>
+
+          <div class="dropdown-menu" aria-labelledby="dropdownMenuLink2" style="min-width:235px;">
+            <div class="border-bottom border-color--cloudy-sky-light font_weight--semi_bold font_size--large pb-2 mt-3">
+              Consumer</div>
+
+            <a class="dropdown-item" href="/login"> Sign in</a>
+            <a class="dropdown-item" href="/login/createaccount?"> Sign up / Create an account</a>
+
+            <div class="mt-5 border-bottom border-color--cloudy-sky-light font_weight--semi_bold font_size--large pb-2">
+              REALTOR® / Pro</div>
+            <a class="dropdown-item" href="/login#member"> Sign in</a>
+            <a class="dropdown-item" href="https://www.har.com/joinhar"> Become a member</a>
+            <a class="dropdown-item" href="https://www.har.com/agentmax"> Claim your profile</a>
+            <a class="dropdown-item" href="/content/realtor"> HAR Member's Area</a>
+          </div>
+        </div>
+
+
+        <div class="clearfix"></div>
+      </div>
+    </div>
+  </nav>
+  <!-- HAR header ended -->
+
+  <div class="page-wrap">
+
+    <!-- ══════════════════════════════════════
+         HERO
+    ══════════════════════════════════════ -->
+    <section class="ho-b ho-b--bleed">
+      <div class="ho-inner">
+        <div class="ho-b-text">
+          <h1 class="font_size--large_extra_extra_extra_extra font_weight--bold_extra">Dues Manager</h1>
+          <p class="font_size--large_extra">Manage and pay your HAR membership dues online. Anytime, anywhere you have
+            internet access.</p>
+          <div class="ho-b-pay ho-b-pay--strip">
+            <p class="ho-b-dl-strip font_size--large"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Payment deadline: <strong
+                class="font_weight--bold">Dec 31, 2026</strong></p>
+            <div class="ho-b-pay-copy">
+              <h2 class="font_size--large_extra font_weight--bold">Pay Your Dues Online</h2>
+              <p class="font_size--large">Secure, instant payments wherever you have internet access.</p>
+            </div>
+            <div class="ho-b-pay-actions">
+              <a href="https://cms.har.com/dues/" class="btn-pink ho-btn font_size--large font_weight--bold">Login to
+                Pay Dues Online</a>
+              <div class="ho-links">
+                <a class="font_size--large font_weight--semi_bold" href="#">Non-MLS Users Click Here</a>
+                <div class="ho-links-row">
+                  <a class="font_size--large font_weight--semi_bold" href="#faq">FAQ</a>
+                  <span class="pay-divider"></span>
+                  <a class="font_size--large font_weight--semi_bold" href="#contact">Contact Us</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ho-image" aria-hidden="true">
+          <img src="dues_billing_image.png" alt="">
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- ══════════════════════════════════════
+         CHAIR STRIP
+    ══════════════════════════════════════ -->
+    <div class="cha">
+      <div class="ho-inner">
+        <div class="cha-card">
+          <div class="cha-profile">
+            <div class="cha-photo">
+              <img src="https://pics.harstatic.com/realtors/kvgr_400x400.jpg?ts=1784149832" alt="Kat Robinson" />
+            </div>
+            <div>
+              <div class="cha-name font_size--large_extra_extra font_weight--bold">Kat Robinson</div>
+              <div class="cha-title font_size--large font_weight--semi_bold">2027 Chair, Board of
+                Directors,<br>Houston Association of REALTORS®</div>
+              <div class="chair-social-wrap">
+<div class="chair-social">
+                  <a class="is-fb" href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M14 8.5V6.8c0-.8.5-1 1-1h2.3V2.1L14.2 2C10.8 2 10 4.5 10 6.2v2.3H7.8V12H10v10h4V12h2.9l.4-3.5H14z" />
+                    </svg></a>
+                  <a class="is-x" href="#" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg></a>
+                  <a class="is-yt" href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M23 7.2a3 3 0 00-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 001 7.2 31 31 0 00.5 12a31 31 0 00.5 4.8 3 3 0 002.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 002.1-2.1 31 31 0 00.5-4.8 31 31 0 00-.5-4.8zM9.75 15.3V8.7l5.85 3.3z" />
+                    </svg></a>
+                  <a class="is-mail" href="#" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M3 5h18a1 1 0 011 1v.4l-10 6.2L2 6.4V6a1 1 0 011-1zm-1 3.7l9.5 5.9a1 1 0 001 0L22 8.7V18a1 1 0 01-1 1H3a1 1 0 01-1-1z" />
+                    </svg></a>
+                </div>
+                <a class="chair-profile-link font_size--large font_weight--bold"
+                  href="https://www.har.com/kat-robinson/agent_kvgr" target="_blank" rel="noopener">View profile &amp;
+                  contact info</a>
+              </div>
+            </div>
+          </div>
+          <div class="cha-letter">
+            <h3 class="font_size--large_extra font_weight--bold">Dear HAR Member,</h3>
+<p class="font_size--large">It is an incredible honor to serve as your HAR Chair of the Board for 2027. As
+              we begin a new year, I am grateful for the opportunity to serve an association that continues to provide
+              tremendous value to REALTORS® throughout the Greater Houston area and beyond. <br> <br> From strengthening
+              the HAR.com brand and promoting the value of REALTORS® to investing in technology, education and advocacy,
+              our association works every day to help members better serve their clients and communities. <br> <br> Many
+              of these efforts are shaped by member feedback, and I am grateful to everyone who shares ideas, gets
+              involved and helps make HAR stronger. <a class="read-more font_weight--bold" href="#" role="button"
+                aria-haspopup="dialog" aria-controls="chairLetterModal" onclick="openChairLetter(event)">Read more →</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chair letter popup (opened by "Read more →") -->
+    <dialog class="chair-modal" id="chairLetterModal" aria-labelledby="chairModalName">
+      <button class="chair-modal-close" type="button" aria-label="Close" onclick="closeChairLetter()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+      <div class="chair-modal-scroll">
+        <div class="chair-modal-header">
+          <img class="chair-modal-photo" src="https://pics.harstatic.com/realtors/kvgr_400x400.jpg?ts=1784149832"
+            alt="Kat Robinson" />
+          <div class="chair-modal-meta">
+            <div class="chair-modal-eyebrow font_size--large font_weight--bold">HAR Chair's Letter</div>
+            <div class="chair-modal-name font_size--large_extra_extra_extra font_weight--bold" id="chairModalName">Kat
+              Robinson</div>
+            <div class="chair-modal-title font_size--large">2027 Chair, Board of Directors<br>Houston Association of
+              REALTORS®</div>
+            <div class="chair-social">
+              <a class="is-fb" href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M14 8.5V6.8c0-.8.5-1 1-1h2.3V2.1L14.2 2C10.8 2 10 4.5 10 6.2v2.3H7.8V12H10v10h4V12h2.9l.4-3.5H14z" />
+                </svg></a>
+              <a class="is-x" href="#" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg></a>
+              <a class="is-yt" href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M23 7.2a3 3 0 00-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 001 7.2 31 31 0 00.5 12a31 31 0 00.5 4.8 3 3 0 002.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 002.1-2.1 31 31 0 00.5-4.8 31 31 0 00-.5-4.8zM9.75 15.3V8.7l5.85 3.3z" />
+                </svg></a>
+              <a class="is-mail" href="#" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M3 5h18a1 1 0 011 1v.4l-10 6.2L2 6.4V6a1 1 0 011-1zm-1 3.7l9.5 5.9a1 1 0 001 0L22 8.7V18a1 1 0 01-1 1H3a1 1 0 01-1-1z" />
+                </svg></a>
+            </div>
+            <a class="chair-modal-link font_size--large font_weight--semi_bold"
+              href="https://www.har.com/kat-robinson/agent_kvgr" target="_blank" rel="noopener">View profile &amp;
+              contact info</a>
+          </div>
+        </div>
+        <div class="chair-modal-body">
+          <p class="font_size--large_extra font_weight--bold">Dear HAR Member,</p>
+          <p class="font_size--large">It is an incredible honor to serve as your HAR Chair of the Board for 2027. As we
+            begin a new year, I am grateful for the opportunity to serve an association that continues to provide
+            tremendous value to REALTORS® throughout the Greater Houston area and beyond.</p>
+          <p class="font_size--large">HAR remains focused on giving our members the tools, resources and support they
+            need to succeed in an industry that continues to evolve. From strengthening the HAR.com brand and promoting
+            the value of REALTORS® to investing in technology, education and advocacy, our association works every day
+            to help members better serve their clients and communities.</p>
+          <p class="font_size--large">Many of these efforts are shaped by member feedback, and I am grateful to everyone
+            who shares ideas, gets involved and helps make HAR stronger.</p>
+          <p class="font_size--large">I am also pleased to share that <strong class="font_weight--bold">for the 24th
+              consecutive year, the HAR Board of Directors has voted to keep member dues unchanged.</strong> That
+            reflects our continued commitment to delivering strong value to our members.</p>
+          <p class="font_size--large">With more than 50,000 residential and commercial members, HAR remains one of the
+            strongest REALTOR® associations in the country. That strength comes from you.</p>
+          <p class="font_size--large">On behalf of the HAR Board of Directors and staff, thank you for your continued
+            membership and involvement. I am grateful to serve you in 2027 and look forward to all we will accomplish
+            together.</p>
+          <p class="font_size--large">You can view all of the benefits of your HAR membership <a
+              class="font_size--large font_weight--semi_bold" href="#">Online Here</a>.</p>
+          <p class="font_size--large chair-signature">Kat Robinson<br>2027 Chair, Board of Directors<br>Houston
+            Association of REALTORS®</p>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ══════════════════════════════════════
+         MAIN CONTENT
+    ══════════════════════════════════════ -->
+    <div class="page-sections">
+
+    <div class="section">
+        <div class="tpa-head">
+          <div class="tpa-logo"><img src="data:image/png;base64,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" alt="TREPAC logo" /></div>
+          <div>
+            <div class="section-title font_size--large_extra_extra font_weight--bold">TREPAC</div>
+            <p class="tpa-sub font_size--large"><span class="font_weight--semi_bold">Texas REALTORS®</span> · Fighting
+              for property owners and REALTORS® across Texas</p>
+          </div>
+        </div>
+        <div class="tpa-grid">
+          <div class="tpa-body">
+            <p class="font_size--large_extra font_weight--bold">How certain are you that you know everything about
+              TREPAC?</p>
+            <p class="font_size--large">Did you know that TREPAC saves the average REALTOR® about <strong
+                class="font_weight--bold">$5,000 annually</strong> in additional taxes and fees. Aside from saving you
+              and your business money, TREPAC is the only PAC that looks to protect property owners (your clients!) by
+              continually fighting for increased consumer protections. Just in the past two years, TREPAC fought to
+              lower property taxes, increase the homestead exemption and to regulate HOAs.</p>
+            <p class="font_size--large"><a class="font_weight--semi_bold" href="#">View legislative victories →</a></p>
+          </div>
+          <div class="tpa-stat">
+            <span class="amount font_size--large_extra_extra_extra font_weight--bold_extra">$5,000</span>
+            <span class="font_size--large font_weight--semi_bold">Average annual savings per REALTOR®</span>
+          </div>
+        </div>
+        <div class="tpa-invest">
+          <p class="font_size--large">We hope you consider investing in TREPAC so we can continue to fight for
+            REALTORS® and property owners of Texas. Make a monthly pledge — for example, $25/month for 10 months for
+            your $250 TREPAC investment.<br><br>Invest today with your dues payment or use this <a
+              class="font_weight--semi_bold" href="https://www.har.com/moa_trepac/invest" target="_blank">link</a> and
+            set up your pledge online.</p>
+          <div class="tpa-invest-right">
+            <a href="https://www.har.com/moa_trepac/invest" class="btn-pink-outline font_size--large font_weight--bold"
+              target="_blank">Invest in TREPAC Today</a>
+            <p class="font_size--large">Questions? Reach us at <a class="font_weight--semi_bold"
+                href="mailto:trepac@har.com">trepac@har.com</a></p>
+          </div>
+        </div>
+      </div>
+    <div class="section">
+        <div class="section-title-row">
+          <span class="section-title font_size--large_extra_extra font_weight--bold">Important Notices About Your 2026
+            Dues</span>
+          <span class="badge badge-pink font_size--large font_weight--bold">Important</span>
+        </div>
+        <div class="nta-top">
+          <div class="nta-deadline">
+            <p class="deadline-label font_size--large font_weight--bold">Payment Deadline Date</p>
+            <div class="deadline-date-wrap">
+              <span class="deadline-date font_size--large_extra_extra_extra font_weight--bold_extra">Dec 31</span>
+              <span class="deadline-year font_size--large_extra font_weight--bold">2026</span>
+            </div>
+          </div>
+          <div class="nta-alerts">
+            <div class="alert-box red">
+              <div class="alert-icon red font_size--large font_weight--bold_extra">!</div>
+              <p class="alert-text red font_size--large">By making payment, you acknowledge the REALTOR® membership
+                duties to which you agreed when you became a member, including your duty to arbitrate disputes as
+                provided in the National Association of Realtors® Code of Ethics and the bylaws of the Association.
+                <span class="highlight-red font_weight--semi_bold">DUES ARE NOT REFUNDABLE.</span>
+              </p>
+            </div>
+            <div class="alert-box blue">
+              <div class="alert-icon blue font_size--large font_weight--bold_extra">i</div>
+              <p class="alert-text blue font_size--large">Your billing statement is for the combined annual dues in
+                the Houston Association of REALTORS®, Texas REALTORS® and the National Association of REALTORS®. A
+                portion of this amount is for one-year subscriptions: <strong class="font_weight--semi_bold">$2</strong>
+                for Houston REALTOR® Magazine and <strong class="font_weight--semi_bold">$5</strong> for Texas REALTOR®
+                Magazine. <span class="highlight-red font_weight--semi_bold">THESE SUBSCRIPTIONS ARE NOT
+                  OPTIONAL.</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="nta-list">
+          <div class="nta-row">
+            <div class="notice-card-head">
+              <div class="dot dot-blue"></div>
+              <span class="font_size--large font_weight--bold">Annual Dues Overview</span>
+            </div>
+            <p class="font_size--large">Your 2026 dues include a $45 special assessment by the National Association of
+              REALTORS® for a Consumer Advertising Campaign including TV ads. The entire $45 assessment qualifies as
+              fully deductible.</p>
+          </div>
+          <div class="nta-row">
+            <div class="notice-card-head">
+              <div class="dot dot-pink"></div>
+              <span class="font_size--large font_weight--bold">Legal &amp; IMPAF Fees</span>
+            </div>
+            <p class="font_size--large">Your 2026 dues include a $10 Legal Fund assessment by Texas REALTORS® for all
+              members. Texas REALTORS® also collects a $30 IMPAF assessment for advocacy efforts statewide. This $30
+              assessment is not deductible for income tax purposes.</p>
+          </div>
+          <div class="nta-row">
+            <div class="notice-card-head">
+              <div class="dot dot-yellow"></div>
+              <span class="font_size--large font_weight--bold">Political Action Committee Contributions</span>
+            </div>
+            <p class="font_size--large">Contributions are not deductible for Federal income tax purposes. Contributions
+              to the Texas REALTORS® Political Action Committee (TREPAC) and the Texas Association of REALTORS® Federal
+              Political Action Committee (TAR FedPAC) are not tax deductible. Such contributions are voluntary. You may
+              refuse to contribute without reprisal. Until the RPAC annual goal is met, 70% of an individual's
+              contribution goes to TREPAC; the remaining 30% is sent to TAR FedPAC. After the RPAC annual goal is met,
+              100% goes to TREPAC. Contact the Texas REALTORS® political committee administrator at 512-480-8200 for
+              more information.</p>
+          </div>
+          <!-- Pay row: last row of the notices list (same button as the header) -->
+          <div class="nta-row nta-row--cta">
+            <p class="font_size--large font_weight--semi_bold">By making payment, you acknowledge the notices above.</p>
+            <div class="nta-pay-actions">
+              <a href="https://cms.har.com/dues/" class="btn-pink ho-btn font_size--large font_weight--bold">Login to
+                Pay Dues Online</a>
+              <a class="nta-pay-link font_size--large font_weight--semi_bold" href="#">Non-MLS Users Click Here</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    <div class="section">
+        <div class="section-title-row">
+          <span class="section-title font_size--large_extra_extra font_weight--bold">Non-Deductible Amounts for
+            2026</span>
+          <span class="badge badge-yellow font_size--large font_weight--bold">Tax Info</span>
+        </div>
+        <div class="nda-grid">
+          <div class="nda-table-wrap">
+            <table class="nda-table font_size--large">
+              <thead>
+                <tr>
+                  <th class="font_weight--bold">Member Type</th>
+                  <th class="font_weight--bold">Non-Deductible Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>REALTOR® Members</td>
+                  <td class="font_weight--bold">$133</td>
+                </tr>
+                <tr>
+                  <td>Secondary Members</td>
+                  <td class="font_weight--bold">$29</td>
+                </tr>
+                <tr>
+                  <td>Affiliate Members</td>
+                  <td class="font_weight--bold">$48</td>
+                </tr>
+                <tr>
+                  <td>Salesperson (billed to broker)</td>
+                  <td class="font_weight--bold">$103</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nda-notes">
+            <div class="tax-note-box font_size--large">
+              <strong class="font_weight--bold">Note:</strong> For 2026, the following amounts for certain lobbying and
+              political expenditures are <span class="font_weight--semi_bold">NOT DEDUCTIBLE FOR INCOME TAX
+                PURPOSES:</span> <span class="font_weight--semi_bold">35% or $55</span> for National Association of
+              Realtors®, <span class="font_weight--semi_bold">16% or $19</span> for Texas Realtors®, <span
+                class="font_weight--semi_bold">22% or $29</span> for HAR, and the <span
+                class="font_weight--semi_bold">$30</span> IMPAF assessment by Texas REALTORS®.
+            </div>
+            <div class="nda-footer font_size--large">
+              The remaining dues and assessments are not tax deductible as charitable contributions but may be tax
+              deductible under other provisions of the Internal Revenue Code.
+            </div>
+          </div>
+        </div>
+      </div>
+    <div id="faq" class="section">
+        <div class="section-title-row">
+          <span class="section-title font_size--large_extra_extra font_weight--bold">Frequently Asked Billing
+            Questions</span>
+        </div>
+        <div class="fqa-list">
+<div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span class="font_size--large font_weight--semi_bold">How do I pay my dues?</span>
+              <div class="faq-chevron"><svg viewBox="0 0 22 22" fill="none">
+                  <path d="M5 8.5L11 14.5L17 8.5" stroke="#0738cd" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg></div>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-body">
+                  <p class="font_size--large"><strong class="font_weight--semi_bold">MLS subscribers:</strong> Log in at
+                    <a class="font_weight--semi_bold" href="https://cms.har.com/dues/"
+                      target="_blank">cms.har.com/dues</a> using your username and password.
+                  </p>
+                  <p class="font_size--large"><strong class="font_weight--semi_bold">Non-MLS subscribers:</strong> Click
+                    "Non-MLS users click here" — the screens guide you through the full payment process without a login.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span class="font_size--large font_weight--semi_bold">I forgot my User ID and Password. Do I need a new
+                one?</span>
+              <div class="faq-chevron"><svg viewBox="0 0 22 22" fill="none">
+                  <path d="M5 8.5L11 14.5L17 8.5" stroke="#0738cd" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg></div>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-body">
+                  <p class="font_size--large">No. Reset your password at <a class="font_weight--semi_bold"
+                      href="https://www.har.com/login/forgotpassword#member"
+                      target="_blank">har.com/login/forgotpassword</a>, or call <strong
+                      class="font_weight--semi_bold">(713) 629-1900 ext. 4</strong> and we'll email a reset link. HAR
+                    will NOT distribute this information over the phone.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span class="font_size--large font_weight--semi_bold">How do our dues compare to other
+                associations?</span>
+              <div class="faq-chevron"><svg viewBox="0 0 22 22" fill="none">
+                  <path d="M5 8.5L11 14.5L17 8.5" stroke="#0738cd" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg></div>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-body">
+                  <p class="font_size--large">For 2026, HAR local dues remain unchanged at <strong
+                      class="font_weight--semi_bold">$132</strong> — competitive with or lower than most major
+                    associations:</p>
+                  <div class="dues-compare">
+                    <div class="dues-city-card highlight">
+                      <span class="city-name font_size--large font_weight--bold">Houston</span>
+                      <span class="city-amount font_size--large_extra font_weight--bold">$192</span>
+                      <span class="dues-city-badge font_size--large font_weight--bold">You</span>
+                    </div>
+                    <div class="dues-city-card">
+                      <span class="city-name font_size--large font_weight--bold">Atlanta</span>
+                      <span class="city-amount font_size--large_extra font_weight--bold">$198</span>
+                      <span class="dues-city-badge hidden font_size--large font_weight--bold">You</span>
+                    </div>
+                    <div class="dues-city-card">
+                      <span class="city-name font_size--large font_weight--bold">Chicago</span>
+                      <span class="city-amount font_size--large_extra font_weight--bold">$354</span>
+                      <span class="dues-city-badge hidden font_size--large font_weight--bold">You</span>
+                    </div>
+                    <div class="dues-city-card dues-long-island">
+                      <span class="city-name font_size--large font_weight--bold">Long Island</span>
+                      <span class="city-amount font_size--large_extra font_weight--bold">$274</span>
+                      <span class="dues-city-badge hidden font_size--large font_weight--bold">You</span>
+                    </div>
+                    <div class="dues-city-card">
+                      <span class="city-name font_size--large font_weight--bold">Miami</span>
+                      <span class="city-amount font_size--large_extra font_weight--bold">$165</span>
+                      <span class="dues-city-badge hidden font_size--large font_weight--bold">You</span>
+                    </div>
+                  </div>
+                  <div class="dues-mls-note">
+                    <div class="check-icon font_size--large font_weight--bold_extra">✓</div>
+                    <p class="font_size--large">The average agent nationally pays <strong
+                        class="font_weight--bold">$38/month</strong> in MLS fees vs. <strong
+                        class="font_weight--bold">$35/month</strong> in Houston.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span class="font_size--large font_weight--semi_bold">How much are TR and NAR dues, and must I pay
+                them?</span>
+              <div class="faq-chevron"><svg viewBox="0 0 22 22" fill="none">
+                  <path d="M5 8.5L11 14.5L17 8.5" stroke="#0738cd" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg></div>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-body">
+                  <p class="font_size--large">For 2026, TR dues are <strong class="font_weight--semi_bold">$157</strong>
+                    and NAR dues are <strong class="font_weight--semi_bold">$201</strong>. Through your HAR membership
+                    you are automatically a member of both. These memberships are <strong
+                      class="font_weight--semi_bold">not optional</strong>.</p>
+                  <div class="inline-alert yellow">
+                    <div class="ia-icon font_size--large font_weight--bold_extra">!</div>
+                    <p class="font_size--large">TR and NAR membership cannot be waived or opted out of as part of HAR
+                      membership.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span class="font_size--large font_weight--semi_bold">Why do I have to pay TREPAC?</span>
+              <div class="faq-chevron"><svg viewBox="0 0 22 22" fill="none">
+                  <path d="M5 8.5L11 14.5L17 8.5" stroke="#0738cd" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg></div>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-body">
+                  <p class="font_size--large">TREPAC is a <strong class="font_weight--semi_bold">voluntary
+                      contribution</strong> and is not required. However, TREPAC ensures that real estate industry
+                    concerns remain a priority for public policy makers who shape how you do business.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span class="font_size--large font_weight--semi_bold">When is the deadline to pay my dues?</span>
+              <div class="faq-chevron"><svg viewBox="0 0 22 22" fill="none">
+                  <path d="M5 8.5L11 14.5L17 8.5" stroke="#0738cd" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg></div>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-body">
+                  <p class="font_size--large">2026 dues are due <strong class="font_weight--semi_bold">December
+                      1st</strong>. HAR's final deadline is <strong class="font_weight--semi_bold">December 31,
+                      2026</strong>. After that date, non-paid members will be inactivated and payments may require a
+                    <strong class="font_weight--semi_bold">$25 reinstatement fee</strong>.
+                  </p>
+                  <div class="inline-alert red">
+                    <div class="ia-icon font_size--large font_weight--bold_extra">!</div>
+                    <p class="font_size--large">Access to ZIP Forms via Texas Realtors (TR) may be denied if payment is
+                      received after December 31, 2026.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span class="font_size--large font_weight--semi_bold">What services do I receive for my dues?</span>
+              <div class="faq-chevron"><svg viewBox="0 0 22 22" fill="none">
+                  <path d="M5 8.5L11 14.5L17 8.5" stroke="#0738cd" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg></div>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                <div class="faq-answer-body">
+                  <p class="font_size--large">HAR provides more than 80 products and services. <a
+                      class="font_weight--semi_bold" href="https://cms.har.com/har_benefits/" target="_blank">View the
+                      full benefits list →</a></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <div id="contact" class="section" style="padding-top: 16px; padding-bottom: 64px;">
+        <div class="cta-box">
+          <div class="cta-text">
+            <h3 class="font_size--large_extra font_weight--bold">Contact Us</h3>
+            <p class="font_size--large">If you have questions regarding your membership account, please contact Member
+              Services or reach us via email. Our team is ready to help.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="cta-action font_size--large font_weight--bold" href="tel:+17136291900">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.6a1 1 0 01-.25 1z" />
+              </svg>(713) 629-1900 ext. 4</a>
+            <a class="cta-action font_size--large font_weight--bold" href="mailto:dues@har.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 5h18a1 1 0 011 1v.4l-10 6.2L2 6.4V6a1 1 0 011-1zm-1 3.7l9.5 5.9a1 1 0 001 0L22 8.7V18a1 1 0 01-1 1H3a1 1 0 01-1-1z" />
+              </svg>dues@har.com</a>
+          </div>
+        </div>
+      </div>
+    </div><!-- end page-sections -->
+
+  </div><!-- end page-wrap -->
+
+  <!-- HAR footer (exact copy from HTML_2020/har_ai/AIPrompts.html) -->
+  <footer class="color_snow_white footer_v2">
+    <div class="container--v2 container">
+      <div class="pb-5" style="border-bottom: 1px solid #042280;">
+        <div class="row">
+          <div class="col-md-4 col-12 pb-5 pb-md-0">
+            <div style="max-width:300px;">
+              <a class="mb-5 d-inline-block" href="https://www.har.com/"><img loading="lazy" fetchpriority="low"
+                  alt="HAR" style="width:72px;"
+                  src="https://content.harstatic.com/resource_2019/imgs/common/har_logo_white_footer.svg" width="72"
+                  height="72"></a>
+              <div class="font_size--large pb-md-5 pb-4">
+                COPYRIGHT© 2023<br> HOUSTON REALTORS®<br>
+                INFORMATION SERVICE, INC.<br>
+                All Rights Reserved.
+              </div>
+              <div class="pb-3">
+                <a rel="nofollow" href="https://www.facebook.com/HARFans" class="mr-2 mr-md-4 pr-1 hover-opacity"><img
+                    loading="lazy" fetchpriority="low" alt="facebook" style="width:24px;height:24px;" width="24"
+                    height="24"
+                    src="https://content.harstatic.com/resource_2019/imgs/icons/social_icons_footer/facebook_footer.svg"></a>
+                <a rel="nofollow" href="https://www.linkedin.com/company/harmembers/"
+                  class="mr-2 mr-md-4 pr-1 hover-opacity"><img loading="lazy" fetchpriority="low" alt="linkedin"
+                    style="width:24px;height:24px;" width="24" height="24"
+                    src="https://content.harstatic.com/resource_2019/imgs/icons/social_icons_footer/linkedin_footer.svg"></a>
+                <a rel="nofollow" href="https://twitter.com/harmembers"
+                  class="mr-2 mr-md-4 pr-1 hover-opacity text-decoration-none">
+                  <img loading="lazy" fetchpriority="low" alt="twitter"
+                    src="https://content.harstatic.com/media/icons/social_recommendation/twitter.svg"
+                    style="filter: brightness(0) invert(1);">
+                </a>
+                <a rel="nofollow" href="https://www.youtube.com/user/hartv" class="mr-2 mr-md-4 pr-1 hover-opacity"><img
+                    loading="lazy" fetchpriority="low" alt="googleplay" style="width:28.4px;height:20px;" width="28.5"
+                    height="20"
+                    src="https://content.harstatic.com/resource_2019/imgs/icons/social_icons_footer/googleplay_footer.svg"></a>
+                <a rel="nofollow" href="https://www.instagram.com/harmembers/"
+                  class="mr-2 mr-md-4 pr-1 hover-opacity"><img loading="lazy" fetchpriority="low" alt="instagram"
+                    style="width:24px;height:24px;" width="24" height="24"
+                    src="https://content.harstatic.com/resource_2019/imgs/icons/social_icons_footer/instagram_footer.svg"></a>
+              </div>
+              <div class="d-flex pt-md-4 pt-3">
+                <a class="align-self-center"><img loading="lazy" fetchpriority="low"
+                    src="https://content.harstatic.com/media/icons/logo-equal-housing-opportunity-small-white.svg"
+                    alt="Equal Housing Opportunity"></a>
+                <div class="color_snow_white font_size--small_extra pl-4" style="opacity:0.48;">Equal Housing
+                  Opportunity – Disclaimer: All information on this site is subject to change and should be
+                  independently verified.
+                  <br>
+                  <a href="https://cms.har.com/code-of-ethics" style="font-size:11px">Code Of Ethics</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-8 col-12 pt-5 pt-md-0">
+            <div class="row pt-2 pt-md-0">
+              <div class="col-6 col-sm-6 col-md-3 mb-5 mb-md-2">
+                <div class="font_size--large_extra text-uppercase font-weight-bold mb-4">Company</div>
+                <ul class="list-unstyled font_size--large">
+                  <li><a href="https://cms.har.com/about-us/">About Us</a></li>
+                  <li><a href="https://www.har.com/content/department/newsroom">Newsroom</a></li>
+                  <li><a href="https://cms.har.com/help-center/">Help Center</a></li>
+                  <li><a href="https://cms.har.com/contact-us/">Contact Us</a></li>
+                </ul>
+              </div>
+              <div class="col-6 col-sm-6 col-md-3 mb-5 mb-md-2">
+                <div class="font_size--large_extra text-uppercase font-weight-bold mb-4">Real Estate</div>
+                <ul class="list-unstyled font_size--large">
+                  <li><a href="https://www.har.com/texasrealestate/">Texas Real Estate</a></li>
+                  <li><a href="https://www.har.com/texasrealestate/?tab=county">Counties</a></li>
+                  <li><a href="https://www.har.com/texasrealestate/?tab=city">Cities</a></li>
+                  <li><a href="https://www.har.com/neighborhoods">Neighborhoods</a></li>
+                  <li><a href="https://www.har.com/texasrealestate/?tab=zip">Zip Codes</a></li>
+                </ul>
+              </div>
+              <div class="col-6 col-sm-6 col-md-3 mb-5 mb-md-2">
+                <div class="font_size--large_extra text-uppercase font-weight-bold mb-4">Resources</div>
+                <ul class="list-unstyled font_size--large">
+                  <li><a href="https://www.har.com/insight">RealInsight</a></li>
+                  <li><a href="https://www.har.com/answers">Ask a Pro</a></li>
+                  <li><a href="https://www.har.com/dictionary">Knowledge Base</a></li>
+                  <li><a href="https://www.har.com/content/consumer_knowledge">Knowledge Videos</a></li>
+                  <li><a href="https://www.har.com/realestatepro/serviceproviders">Service Providers</a></li>
+                  <li><a href="https://cms.har.com/tools/">Other Resources</a></li>
+                </ul>
+              </div>
+              <div class="col-6 col-sm-6 col-md-3 mb-5 mb-md-2">
+                <div class="font_size--large_extra text-uppercase font-weight-bold mb-4">Product</div>
+                <ul class="list-unstyled font_size--large">
+                  <li><a href="https://www.har.com/mobile">HAR Mobile App</a></li>
+                  <li><a href="https://www.har.com/rentals">HAR Rentals</a></li>
+                  <li><a href="https://www.har.com/realestatepro">Find a Pro</a></li>
+                  <li><a href="https://www.har.com/openhouse">Open Houses</a></li>
+                  <li><a href="https://www.har.com/content/page/platinum_services">MLS Platinum</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-7 ml-auto">
+                <div class="ml-md-auto text-lg-right text-left pt-md-5">
+                  <a rel="nofollow" class="d-inline-block pr-4 pb-3"
+                    href="https://itunes.apple.com/us/app/har-com-houston-real-estate/id386981161"><img loading="lazy"
+                      fetchpriority="low" style="max-width:197px;"
+                      src="https://content.harstatic.com/media/icons/download-on-the-app-store-black.svg" width="197"
+                      height="64" alt="Download on the App Store"></a>
+                  <a rel="nofollow" class="d-inline-block pr-4 pb-3"
+                    href="https://play.google.com/store/apps/details?id=com.har.androidapp&amp;hl=en"><img
+                      loading="lazy" fetchpriority="low" style="max-width:197px;"
+                      src="https://content.harstatic.com/media/icons/google-play-badge_black.svg" width="197"
+                      height="59" alt="Get it on Google Play"></a>
+                  <p class="text-left ml-2">
+                    <a href="https://www.har.com/mobile">HAR Mobile Apps</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="SocialRow">
+      <div class="container container--v2 pt-md-3 pb-md-4">
+        <a href="https://cms.har.com/accessibility/" class="d-inline-block mr-md-5">Accessibility</a>
+        <a href="https://cms.har.com/privacy-policy-2/" class="d-inline-block mr-md-5">Privacy Policy</a>
+        <a href="https://cms.har.com/termsofuse/" class="d-inline-block mr-md-5">Terms of Use</a>
+        <a href="https://cms.har.com/contact-us/" class="d-inline-block mr-md-5">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+  <!-- HAR footer ended -->
+
+  <div class="menu_overlay"></div>
+
+  <script src="https://code.jquery.com/jquery-2.2.0.min.js" type="text/javascript"></script>
+  <script src="resources/js/bootstrap.bundle.min.js"></script>
+  <script src="resources/js/har-core.js"></script>
+
+  <script>
+    /* FAQ accordion */
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      const isOpen = btn.classList.contains('open');
+      btn.classList.toggle('open', !isOpen);
+      answer.classList.toggle('open', !isOpen);
+    }
+
+    /* Chair letter popup */
+    const chairModal = document.getElementById('chairLetterModal');
+    function openChairLetter(e) {
+      e.preventDefault();
+      chairModal.showModal();
+      document.body.classList.add('chair-modal-open');
+    }
+    function closeChairLetter() { chairModal.close(); }
+    chairModal.addEventListener('close', () => document.body.classList.remove('chair-modal-open'));
+    /* click on the dimmed backdrop closes it */
+    chairModal.addEventListener('click', (e) => { if (e.target === chairModal) chairModal.close(); });
+
+    /* HAR header menu (same as HTML_2020 pages) */
+    $(function () {
+      $('#HamIcon,.resp_nav_close').click(function () {
+        $('body').toggleClass('menu_opened');
+      });
+      $('.nav-link').click(function () {
+        $(this).toggleClass('menu_item_open');
+      });
+      $(".har-nav .nav-item.dropdown").on("show.bs.dropdown", function () {
+        $('body').addClass('ds_menu_open');
+      });
+      $(".har-nav .nav-item.dropdown").on("hide.bs.dropdown", function () {
+        $('body').removeClass('ds_menu_open');
+      });
+    });
+  </script>
+
+
+</body>
+
+</html>
