@@ -3187,6 +3187,111 @@
         width: 100%;
       }
     }
+
+    /* ══════════════════════════════════════
+       REVIEW IMPROVEMENTS — deadline label, pay row after tax info, TREPAC voluntary badge
+       + blue button, mobile badges, compact mobile deadline tile, small-phone TREPAC heading
+    ══════════════════════════════════════ */
+    /* pay row after the tax info */
+    .qw-pay-card {
+      margin-top: 20px;
+    }
+
+    /* TREPAC voluntary label */
+    .qw-title-row {
+      margin-bottom: 2px;
+    }
+
+    /* TREPAC head text column may shrink so it never pushes past the screen edge */
+    .tpa-head > div:last-child {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    @media (max-width: 480px) {
+      .tpa-logo {
+        width: 80px;
+        height: 80px;
+      }
+    }
+
+    /* smallest phones: logo above the heading so the Voluntary contribution badge has full width */
+    @media (max-width: 400px) {
+      .tpa-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+
+    .qw-voluntary {
+      background: var(--cloud-sky-light);
+      border: 1.5px solid var(--cloud-sky);
+      color: var(--dark-har-blue);
+    }
+
+    /* TREPAC button in solid HAR blue: separate from the pink dues button and passes contrast
+       (white on HAR blue ≈ 7.6:1; white on pink was 3.86:1) */
+    .tpa-invest .btn-pink-outline {
+      background: var(--har-blue);
+      color: #fff;
+      border-color: var(--har-blue);
+    }
+
+    .tpa-invest .btn-pink-outline:hover {
+      background: var(--dark-har-blue);
+      color: #fff;
+      border-color: var(--dark-har-blue);
+      opacity: 1;
+    }
+
+    /* mobile: keep section badges beside the heading instead of wrapping onto their own line */
+    @media (max-width: 768px) {
+      .section-title-row {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .section-title-row .badge {
+        margin-top: 2px;
+      }
+
+      /* TREPAC heading: let the Voluntary contribution badge sit under "TREPAC" on small screens */
+      .qw-title-row {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        row-gap: 6px;
+      }
+
+      /* compact deadline tile: label on top, "Dec 31, 2026" on one line */
+      .nta-deadline {
+        padding: 16px;
+        gap: 6px;
+      }
+
+      .nta-deadline .deadline-date-wrap {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .nta-deadline .deadline-date,
+      .nta-deadline .deadline-year {
+        font-size: 24px;
+        line-height: 1.2;
+        font-weight: 800;
+        color: var(--yellow-dark);
+        letter-spacing: 0;
+      }
+
+      .nta-deadline .deadline-date::after {
+        content: ",";
+      }
+    }
+
   </style>
 </head>
 
@@ -3741,7 +3846,7 @@
           <p class="font_size--large_extra">Manage and pay your HAR membership dues online. Anytime, anywhere you have
             internet access.</p>
           <div class="ho-b-pay ho-b-pay--strip">
-            <p class="ho-b-dl-strip font_size--large"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Payment deadline: <strong
+            <p class="ho-b-dl-strip font_size--large"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Payment Deadline Date: <strong
                 class="font_weight--bold">Dec 31, 2026</strong></p>
             <div class="ho-b-pay-copy">
               <h2 class="font_size--large_extra font_weight--bold">Pay Your Dues Online</h2>
@@ -3901,7 +4006,10 @@
         <div class="tpa-head">
           <div class="tpa-logo"><img src="data:image/png;base64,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" alt="TREPAC logo" /></div>
           <div>
-            <div class="section-title font_size--large_extra_extra font_weight--bold">TREPAC</div>
+            <div class="section-title-row qw-title-row">
+              <div class="section-title font_size--large_extra_extra font_weight--bold">TREPAC</div>
+              <span class="badge qw-voluntary font_size--large font_weight--bold">Voluntary contribution</span>
+            </div>
             <p class="tpa-sub font_size--large"><span class="font_weight--semi_bold">Texas REALTORS®</span> · Fighting
               for property owners and REALTORS® across Texas</p>
           </div>
@@ -4003,14 +4111,6 @@
               more information.</p>
           </div>
           <!-- Pay row: last row of the notices list (same button as the header) -->
-          <div class="nta-row nta-row--cta">
-            <p class="font_size--large font_weight--semi_bold">By making payment, you acknowledge the notices above.</p>
-            <div class="nta-pay-actions">
-              <a href="https://cms.har.com/dues/" class="btn-pink ho-btn font_size--large font_weight--bold">Login to
-                Pay Dues Online</a>
-              <a class="nta-pay-link font_size--large font_weight--semi_bold" href="#">Non-MLS Users Click Here</a>
-            </div>
-          </div>
         </div>
       </div>
     <div class="section">
@@ -4060,6 +4160,18 @@
             <div class="nda-footer font_size--large">
               The remaining dues and assessments are not tax deductible as charitable contributions but may be tax
               deductible under other provisions of the Internal Revenue Code.
+            </div>
+          </div>
+        </div>
+        <!-- Pay row after the tax information -->
+        <div class="nta-list qw-pay-card">
+          <div class="nta-row nta-row--cta">
+            <p class="font_size--large font_weight--semi_bold">By making payment, you acknowledge the notices and tax
+              information above.</p>
+            <div class="nta-pay-actions">
+              <a href="https://cms.har.com/dues/" class="btn-pink ho-btn font_size--large font_weight--bold">Login to
+                Pay Dues Online</a>
+              <a class="nta-pay-link font_size--large font_weight--semi_bold" href="#">Non-MLS Users Click Here</a>
             </div>
           </div>
         </div>
@@ -4457,6 +4569,7 @@
       });
     });
   </script>
+
 
 
 </body>
